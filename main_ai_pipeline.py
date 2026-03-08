@@ -1,7 +1,7 @@
 import os
 import sys
 import numpy as np
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Import RANZR modules
 from detection.feature_extraction import extract_features
@@ -9,6 +9,7 @@ from detection.entropy_analysis import normalized_entropy
 from detection.threat_score import compute_threat_score, severity_level
 from detection.response import terminate_process_by_pid
 from ai_engine.isolation_forest_model import train_model, anomaly_score
+from ai_engine.supervised_model import train_supervised_model, supervised_predict_proba
 from reporting.explanation import generate_explanation
 from reporting.voice_alert import generate_voice_alert
 from reporting.pdf_report import generate_report
@@ -21,31 +22,61 @@ def main():
     print("Initializing RANZR AI-Powered Ransomware Detection Pipeline")
     
     # --- 1. Train AI Anomaly Detection Baseline ---
-    print("\n[AI Engine] Training Isolation Forest Baseline...")
-    # Generate synthetic normal baseline data (n_samples, n_features=5)
-    np.random.seed(42)
-    synthetic_normal_data = np.random.normal(0, 0.1, (1000, 5))
-    train_model(synthetic_normal_data)
+    print("\n[AI Engine] Training Ensemble Baseline...")
+    
+    # Try to load real baseline from cyber module
+    baseline_path = os.path.join(os.path.dirname(__file__), "data", "normal_behavior.csv")
+    if os.path.exists(baseline_path):
+        print(f" -> Loading real baseline data from {baseline_path}")
+        import pandas as pd
+        df = pd.read_csv(baseline_path)
+        # Drop rows with NaN if any
+        df.dropna(inplace=True)
+        # Features: file_modification_rate,rename_count,cpu_usage_percent,memory_usage_percent,process_spike
+        training_data = df.to_numpy()
+        print(f" -> Real data shape: {training_data.shape}")
+    else:
+        # Generate synthetic normal baseline data (n_samples, n_features=5)
+        print(" -> Baseline CSV not found, generating synthetic data...")
+        np.random.seed(42)
+        training_data = np.random.normal(0, 0.1, (1000, 5))
+
+    train_model(training_data)
     print(" -> Model trained successfully.")
+
+    print("\n[AI Engine] Training Supervised Model (Random Forest)...")
+    supervised_path = os.path.join(os.path.dirname(__file__), "data", "supervised_training.csv")
+    if os.path.exists(supervised_path):
+        accuracy = train_supervised_model(supervised_path)
+        print(f" -> Supervised model trained successfully (Accuracy: {accuracy:.2f})")
+    else:
+        print(" -> Supervised dataset not found! Please run ai_engine/build_dataset.py first.")
 
     # --- 2. Simulate System Monitoring Input ---
     print("\n[Monitoring] Simulating suspicious behavior input...")
     dummy_monitoring_data = {
-        "file_mod_count": 850,       # High file modification rate
-        "rename_count": 400,         # Suspicious renaming
-        "cpu_usage": 95.0,           # High CPU spike
-        "memory_usage": 50.0,
-        "new_process_count": 5,
+        "file_modification_rate": 850,       # High file modification rate
+        "rename_count": 400,                 # Suspicious renaming
+        "cpu_usage_percent": 95.0,           # High CPU spike
+        "memory_usage_percent": 50.0,
+        "process_spike": 5,
     }
     mock_suspicious_pid = 9999
     # We will use this script itself to simulate a file being encrypted
     mock_file_path = os.path.abspath(__file__)
 
     # --- 3. Feature Extraction & AI Scoring ---
-    print("[AI Engine] Extracting features and predicting anomaly score...")
+    print("[AI Engine] Extracting features and predicting scores...")
     features = extract_features(dummy_monitoring_data)
     score_anomaly = anomaly_score(features)
+    
+    try:
+        score_supervised = supervised_predict_proba(features)
+    except RuntimeError:
+        score_supervised = 0.0
+        
     print(f" -> Anomaly Score: {score_anomaly:.2f}")
+    print(f" -> Supervised Prob: {score_supervised:.2f}")
 
     # --- 4. Entropy Analysis ---
     print(f"[Analysis] Calculating file entropy for: {mock_file_path}")
@@ -56,12 +87,13 @@ def main():
     print("[Engine] Computing overall threat score...")
     scores = {
         "anomaly": score_anomaly,
+        "supervised": score_supervised,
         "entropy": score_entropy,
         # Normalize CPU usage (assumes 0-100 scale)
-        "cpu": dummy_monitoring_data["cpu_usage"] / 100.0,
+        "cpu": dummy_monitoring_data["cpu_usage_percent"] / 100.0,
         # Proxy metrics for demonstration based on raw values
-        "file_activity": min(dummy_monitoring_data["file_mod_count"] / 1000.0, 1.0),
-        "process": min(dummy_monitoring_data["new_process_count"] / 10.0, 1.0),
+        "file_activity": min(dummy_monitoring_data["file_modification_rate"] / 1000.0, 1.0),
+        "process": min(dummy_monitoring_data["process_spike"] / 10.0, 1.0),
     }
     threat_score = compute_threat_score(scores, settings.get("weights"))
     severity = severity_level(threat_score)
@@ -69,13 +101,13 @@ def main():
 
     # Final record to hold incident data
     incident_record = {
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "threat_score": threat_score,
         "severity": severity,
         "anomaly_score": score_anomaly,
         "entropy_score": score_entropy,
-        "cpu_usage": dummy_monitoring_data["cpu_usage"],
-        "file_mod_rate": dummy_monitoring_data["file_mod_count"],
+        "cpu_usage": dummy_monitoring_data["cpu_usage_percent"],
+        "file_mod_rate": dummy_monitoring_data["file_modification_rate"],
         "action_taken": "None"
     }
 

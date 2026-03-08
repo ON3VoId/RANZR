@@ -1,0 +1,12 @@
+{
+    "timestamp": "2026-03-08T03:49:03.886744+00:00",
+    "threat_score": 88.36,
+    "severity": "Critical",
+    "anomaly_score": 0.7244143082744082,
+    "entropy_score": 0.9978783126930412,
+    "cpu_usage": 49.5,
+    "file_mod_rate": 139,
+    "last_file": "C:\\Users\\ASUS\\OneDrive\\Desktop\\RANZR\\test_folder\\critical_file_221.locked",
+    "action_taken": "Analysis started",
+    "explanation": "Ollama connection timeout. Based on the metrics, this activity matches Ransomware T1486 (Data Encryption for Impact)."
+}

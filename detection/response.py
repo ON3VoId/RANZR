@@ -7,7 +7,7 @@ The module uses ``psutil`` to safely kill a process by PID or by name.
 
 import psutil
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Configure a simple logger (could be enhanced later)
 logging.basicConfig(
@@ -49,5 +49,5 @@ def log_action(action: str, details: str = ""):
 
     ``action`` is a short description, ``details`` can contain extra info.
     """
-    timestamp = datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.now(timezone.utc).isoformat()
     logging.info(f"{timestamp} - {action} - {details}")

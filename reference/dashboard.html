@@ -1,0 +1,2585 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>RANZR — Live Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --g: #5dba47;
+      --gd: #2e6b1f;
+      --gl: #7ee86a;
+      --r: #e84c3d;
+      --rd: #7a1010;
+      --b: #56b4d3;
+      --gold: #f0c040;
+      --pu: #a855f7;
+      --pud: #7c3aed;
+      --bg: #07071a;
+      --bg2: #0d0d2b;
+      --st: #111130;
+      --co: #1e1e4a;
+      --px: 'Press Start 2P', monospace;
+      --mo: 'VT323', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background: var(--bg);
+      color: #e0e0e0;
+      font-family: var(--px);
+      font-size: 12px;
+      display: grid;
+      grid-template-rows: 64px 1fr;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(168, 85, 247, 0.15), transparent),
+        linear-gradient(rgba(255, 255, 255, .012) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .012) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, .05) 2px, rgba(0, 0, 0, .05) 4px);
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--pu);
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: rgba(7, 7, 26, .95);
+      border-bottom: 4px solid var(--pu);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      box-shadow: 0 0 30px rgba(168, 85, 247, .3);
+    }
+
+    .tb-logo {
+      font-size: 16px;
+      color: #fff;
+      text-shadow: 2px 2px 0 var(--pud);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tb-logo-icon {
+      width: 34px;
+      height: 34px;
+      background: var(--pu);
+      border: 2px solid var(--pud);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      color: #fff;
+      box-shadow: 2px 2px 0 var(--pud);
+    }
+
+    .tb-nav {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tb-nav a {
+      font-size: 9px;
+      color: #555;
+      text-decoration: none;
+      padding: 8px 14px;
+      border: 2px solid transparent;
+      transition: .15s;
+    }
+
+    .tb-nav a:hover,
+    .tb-nav a.active {
+      color: var(--pu);
+      border-color: var(--pu);
+      background: rgba(168, 85, 247, .12);
+    }
+
+    .tb-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .sys-status {
+      font-size: 9px;
+      color: var(--g);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sdot {
+      width: 9px;
+      height: 9px;
+      background: var(--g);
+      animation: blink 1s step-end infinite;
+      box-shadow: 0 0 6px var(--g);
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    .tb-time {
+      font-family: var(--mo);
+      font-size: 22px;
+      color: #444;
+    }
+
+    /* LAYOUT */
+    .layout {
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      background: var(--st);
+      border-right: 3px solid var(--pu);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      box-shadow: 2px 0 20px rgba(168, 85, 247, .1);
+    }
+
+    .sb-sec {
+      padding: 8px 0;
+    }
+
+    .sb-lbl {
+      font-size: 8px;
+      color: #333;
+      padding: 5px 16px;
+      letter-spacing: 2px;
+    }
+
+    .sb-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 16px;
+      font-size: 9px;
+      color: #666;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      transition: .15s;
+      user-select: none;
+    }
+
+    .sb-item:hover,
+    .sb-item.active {
+      color: var(--pu);
+      background: rgba(168, 85, 247, .1);
+      border-left-color: var(--pu);
+    }
+
+    .sb-item .ico {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .sb-sep {
+      height: 2px;
+      background: var(--co);
+      margin: 2px 0;
+    }
+
+    .sb-ver {
+      font-family: var(--mo);
+      font-size: 16px;
+      color: #222;
+      text-align: center;
+      padding: 14px;
+      margin-top: auto;
+    }
+
+    /* MAIN */
+    .main {
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* PANELS — toggled by sidebar */
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--st);
+      border: 2px solid var(--co);
+      box-shadow: 3px 3px 0 #060810, inset 1px 1px 0 rgba(255, 255, 255, .04);
+    }
+
+    .card-hdr {
+      padding: 11px 16px;
+      border-bottom: 2px solid var(--co);
+      font-size: 9px;
+      color: #888;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-hdr .hi {
+      font-size: 16px;
+      margin-right: 6px;
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    /* METRIC ROW */
+    .mrow {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+
+    .mc {
+      background: var(--st);
+      border: 2px solid var(--co);
+      box-shadow: 3px 3px 0 #060810;
+      padding: 10px;
+      padding: 10px;
+    }
+
+    .mc-lbl {
+      font-size: 8px;
+      color: #444;
+      margin-bottom: 8px;
+    }
+
+    .mc-val {
+      font-family: var(--mo);
+      font-size: 34px;
+      color: var(--gold);
+      text-shadow: 1px 1px 0 #7a5a00;
+      display: block;
+      margin-bottom: 2px;
+      line-height: 1;
+    }
+
+    .mc-sub {
+      font-family: var(--mo);
+      font-size: 16px;
+      color: #333;
+    }
+
+    /* 2-COL */
+    .trow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* HEALTH BARS */
+    .hbw {
+      margin-bottom: 9px;
+    }
+
+    .hbl {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8px;
+      color: #555;
+      margin-bottom: 4px;
+    }
+
+    .hbt {
+      height: 18px;
+      background: #060810;
+      border: 2px solid var(--co);
+      overflow: hidden;
+    }
+
+    .hbf {
+      height: 100%;
+      transition: width 1s ease;
+      position: relative;
+    }
+
+    .hbf::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .1) 0, rgba(255, 255, 255, .1) 8px, transparent 8px, transparent 16px);
+    }
+
+    /* SCORE BIG */
+    .score-wrap {
+      text-align: center;
+      padding: 8px 0 12px;
+    }
+
+    .score-big {
+      font-family: var(--mo);
+      font-size: 72px;
+      color: var(--gold);
+      text-shadow: 2px 2px 0 #7a5a00;
+      line-height: 1;
+    }
+
+    .score-lbl {
+      font-size: 8px;
+      color: #444;
+      margin-top: 6px;
+    }
+
+    /* SEV BADGE */
+    .sev-badge {
+      display: inline-block;
+      padding: 7px 14px;
+      font-size: 9px;
+      border: 2px solid;
+    }
+
+    .sev-safe {
+      color: var(--g);
+      border-color: var(--g);
+      background: rgba(93, 186, 71, .08);
+    }
+
+    .sev-suspicious {
+      color: var(--gold);
+      border-color: var(--gold);
+      background: rgba(240, 192, 64, .08);
+    }
+
+    .sev-high {
+      color: var(--r);
+      border-color: var(--r);
+      background: rgba(232, 76, 61, .1);
+    }
+
+    .sev-critical {
+      color: var(--r);
+      border-color: var(--r);
+      background: rgba(232, 76, 61, .12);
+      animation: cp .8s ease infinite;
+    }
+
+    @keyframes cp {
+
+      0%,
+      100% {
+        box-shadow: none;
+      }
+
+      50% {
+        box-shadow: 0 0 14px var(--r);
+      }
+    }
+
+    /* CONSOLE */
+    .console-box {
+      background: #050810;
+      border: 2px solid var(--co);
+      font-family: var(--mo);
+      font-size: 17px;
+      height: 200px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .cl {
+      line-height: 1.65;
+    }
+
+    .cl.info {
+      color: var(--b);
+    }
+
+    .cl.safe {
+      color: var(--g);
+    }
+
+    .cl.warn {
+      color: var(--gold);
+    }
+
+    .cl.danger {
+      color: var(--r);
+    }
+
+    .cl.muted {
+      color: #333;
+    }
+
+    /* AI BOX */
+    .ai-box {
+      background: #050810;
+      border: 2px solid var(--co);
+      font-family: var(--mo);
+      font-size: 17px;
+      min-height: 110px;
+      max-height: 160px;
+      overflow-y: auto;
+      padding: 10px;
+      color: #778;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    /* HASH */
+    .hash-val {
+      font-family: var(--mo);
+      font-size: 14px;
+      color: #3a3a3a;
+      word-break: break-all;
+      padding: 6px 8px;
+      background: #050810;
+      border: 1px solid var(--co);
+      margin-top: 5px;
+      min-height: 20px;
+    }
+
+    /* TABLE */
+    .ptable {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .ptable th {
+      font-size: 8px;
+      color: #444;
+      padding: 7px 10px;
+      text-align: left;
+      border-bottom: 2px solid var(--co);
+    }
+
+    .ptable td {
+      font-size: 16px;
+      padding: 6px 10px;
+      border-bottom: 1px solid #141820;
+      font-family: var(--mo);
+    }
+
+    /* BUTTONS */
+    .pbtn {
+      font-family: var(--px);
+      font-size: 10px;
+      padding: 11px 20px;
+      border: none;
+      cursor: pointer;
+      transition: transform .1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pbtn:active {
+      transform: translate(2px, 2px);
+    }
+
+    .btn-g {
+      background: var(--g);
+      color: #000;
+      border: 3px solid var(--gd);
+      box-shadow: 3px 3px 0 var(--gd), inset 1px 1px 0 var(--gl);
+    }
+
+    .btn-g:hover {
+      background: var(--gl);
+    }
+
+    .btn-g.on {
+      background: var(--r);
+      border-color: var(--rd);
+      box-shadow: 3px 3px 0 var(--rd);
+      color: #fff;
+    }
+
+    .btn-b {
+      background: transparent;
+      color: var(--b);
+      border: 3px solid var(--b);
+      box-shadow: 3px 3px 0 #1a4060;
+    }
+
+    .btn-b:hover {
+      background: rgba(86, 180, 211, .08);
+    }
+
+    .btn-gold {
+      background: transparent;
+      color: var(--gold);
+      border: 3px solid var(--gold);
+      box-shadow: 3px 3px 0 #7a5a00;
+    }
+
+    .btn-gold:hover {
+      background: rgba(240, 192, 64, .08);
+    }
+
+    .btn-r {
+      background: transparent;
+      color: var(--r);
+      border: 3px solid var(--r);
+      box-shadow: 3px 3px 0 var(--rd);
+    }
+
+    .btn-r:hover {
+      background: rgba(232, 76, 61, .08);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    /* REPORTS LIST */
+    .report-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid #141820;
+    }
+
+    .report-name {
+      font-family: var(--mo);
+      font-size: 17px;
+      color: #777;
+    }
+
+    .report-open {
+      font-family: var(--px);
+      font-size: 10px;
+      padding: 5px 10px;
+      background: transparent;
+      color: var(--g);
+      border: 1px solid var(--g);
+      cursor: pointer;
+      transition: .15s;
+    }
+
+    .report-open:hover {
+      background: rgba(93, 186, 71, .1);
+    }
+
+    /* CHATBOT */
+    .chat-box {
+      background: #050810;
+      border: 2px solid var(--co);
+      height: 260px;
+      overflow-y: auto;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .chat-msg {
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    .chat-msg.user {
+      color: var(--b);
+      font-family: var(--mo);
+      font-size: 17px;
+    }
+
+    .chat-msg.bot {
+      color: var(--g);
+      font-family: var(--mo);
+      font-size: 17px;
+    }
+
+    .chat-msg.thinking {
+      color: #444;
+      font-family: var(--mo);
+      font-size: 16px;
+      font-style: italic;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: #050810;
+      border: 2px solid var(--co);
+      color: #e0e0e0;
+      font-family: var(--mo);
+      font-size: 18px;
+      padding: 10px;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--g);
+    }
+
+    /* SETTINGS */
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--co);
+    }
+
+    .setting-lbl {
+      font-size: 9px;
+      color: #888;
+    }
+
+    .setting-sub {
+      font-family: var(--mo);
+      font-size: 16px;
+      color: #444;
+      margin-top: 4px;
+    }
+
+    .toggle {
+      width: 44px;
+      height: 22px;
+      background: #222;
+      border: 2px solid #333;
+      cursor: pointer;
+      position: relative;
+      transition: .2s;
+    }
+
+    .toggle.on {
+      background: var(--gd);
+      border-color: var(--g);
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: #555;
+      top: 2px;
+      left: 2px;
+      transition: .2s;
+    }
+
+    .toggle.on::after {
+      background: var(--g);
+      left: 26px;
+    }
+
+    .thresh-val {
+      font-family: var(--mo);
+      font-size: 24px;
+      color: var(--gold);
+    }
+
+    /* BODY FLASH */
+    @keyframes flashbody {
+
+      0%,
+      100% {
+        background-color: var(--bg);
+      }
+
+      50% {
+        background-color: #130303;
+      }
+    }
+
+    body.flash-danger {
+      animation: flashbody 1.2s ease;
+    }
+
+    /* ── Smooth transitions on all interactive elements ── */
+    button,
+    .pbtn,
+    .sb-item,
+    .panel,
+    .card,
+    .mc-tile,
+    .toggle,
+    .hash-val,
+    .mc-val,
+    .metric-val {
+      transition: all 0.15s ease;
+    }
+
+    .pbtn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .pbtn:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .card {
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.15);
+      border-color: rgba(168, 85, 247, 0.3);
+    }
+
+    .mc-val {
+      transition: color 0.3s ease, text-shadow 0.3s ease;
+    }
+
+    /* ── Minecraft folder button ── */
+    .mc-folder-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #7B5C2B 0%, #5A3E18 50%, #3E2A0E 100%);
+      border: 3px solid #000;
+      border-right-color: #2a1a05;
+      border-bottom-color: #2a1a05;
+      border-top-color: #c8922a;
+      border-left-color: #c8922a;
+      color: #FFD700;
+      font-family: var(--px);
+      font-size: 9px;
+      padding: 7px 12px;
+      cursor: pointer;
+      margin-top: 6px;
+      image-rendering: pixelated;
+      letter-spacing: 0.5px;
+      position: relative;
+      outline: none;
+      width: 100%;
+      justify-content: center;
+      text-shadow: 1px 1px 0 #000, 2px 2px 0 rgba(0, 0, 0, 0.4);
+      box-shadow: inset 0 1px 0 rgba(255, 220, 100, 0.2), 2px 2px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    .mc-folder-btn:hover {
+      background: linear-gradient(180deg, #9B7030 0%, #7A5520 50%, #5E3A12 100%);
+      border-top-color: #FFD700;
+      border-left-color: #FFD700;
+      transform: translateY(-1px);
+      box-shadow: inset 0 1px 0 rgba(255, 220, 100, 0.3), 3px 3px 0 rgba(0, 0, 0, 0.6);
+    }
+
+    .mc-folder-btn:active {
+      transform: translateY(1px);
+      border-top-color: #2a1a05;
+      border-left-color: #2a1a05;
+      border-right-color: #c8922a;
+      border-bottom-color: #c8922a;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .mc-folder-icon {
+      font-size: 17px;
+      animation: bob 2s ease-in-out infinite;
+    }
+
+    @keyframes bob {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-2px)
+      }
+    }
+
+    .mc-folder-text {
+      flex: 1;
+    }
+
+    /* ── Toast notification ── */
+    .ranzr-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 99999;
+      background: var(--bg2);
+      border: 2px solid var(--g);
+      color: var(--g);
+      font-family: var(--px);
+      font-size: 8px;
+      padding: 10px 16px;
+      max-width: 320px;
+      white-space: pre-line;
+      line-height: 1.6;
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(93, 186, 71, 0.2);
+    }
+
+    .ranzr-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .ranzr-toast-info {
+      border-color: var(--b);
+      color: var(--b);
+    }
+
+    .ranzr-toast-danger {
+      border-color: var(--r);
+      color: var(--r);
+    }
+
+    /* ── Smoother panel transitions ── */
+    .panel {
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* ── Progress bar smooth fill ── */
+    .bar-fill {
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+
+    .sb-item .ico i {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .card-hdr .hi i {
+      font-size: 16px;
+      margin-right: 6px;
+    }
+
+
+    /* ============================================
+MINECRAFT END SKY & ANIMATIONS
+============================================ */
+    .end-sky {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -10;
+      background: linear-gradient(to bottom, #0a0014 0%, #1a0b2e 50%, #2d1b4e 100%);
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle linear infinite;
+      box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+    }
+
+    @keyframes twinkle {
+
+      0%,
+      100% {
+        opacity: 0.3;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.5);
+      }
+    }
+
+    .purple-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(50px);
+      opacity: 0.4;
+      animation: float-glow linear infinite;
+    }
+
+    @keyframes float-glow {
+      0% {
+        transform: translateY(0) translateX(0);
+      }
+
+      50% {
+        transform: translateY(-40px) translateX(30px);
+      }
+
+      100% {
+        transform: translateY(0) translateX(0);
+      }
+    }
+
+    .end-cloud {
+      position: absolute;
+      background: rgba(88, 28, 135, 0.4);
+      animation: drift-cloud linear infinite;
+      image-rendering: pixelated;
+      box-shadow: 0 0 0 2px rgba(58, 18, 85, 0.6), 0 0 0 4px rgba(88, 28, 135, 0.4), 0 0 20px rgba(139, 92, 246, 0.3);
+    }
+
+    .end-cloud::before,
+    .end-cloud::after {
+      content: '';
+      position: absolute;
+      background: rgba(88, 28, 135, 0.5);
+      image-rendering: pixelated;
+    }
+
+    .end-cloud::before {
+      width: 60%;
+      height: 70%;
+      top: -15%;
+      left: 20%;
+      box-shadow: 0 0 0 2px rgba(58, 18, 85, 0.5);
+    }
+
+    .end-cloud::after {
+      width: 50%;
+      height: 60%;
+      bottom: -10%;
+      right: 15%;
+      box-shadow: 0 0 0 2px rgba(58, 18, 85, 0.5);
+    }
+
+    @keyframes drift-cloud {
+      0% {
+        transform: translateX(0);
+      }
+
+      100% {
+        transform: translateX(-150vw);
+      }
+    }
+
+    .flying-entity {
+      position: fixed;
+      width: 400px;
+      height: 400px;
+      z-index: -10;
+      pointer-events: none;
+      image-rendering: pixelated;
+      animation: fly-across 18s linear infinite;
+      filter: drop-shadow(0 0 20px rgba(139, 92, 246, 0.6));
+    }
+
+    @keyframes fly-across {
+      0% {
+        left: 100%;
+        top: 20%;
+        opacity: 1;
+        transform: scale(0.9) rotate(-5deg);
+      }
+
+      50% {
+        left: 50%;
+        top: 30%;
+        opacity: 1;
+        transform: scale(1.1) rotate(3deg);
+      }
+
+      100% {
+        left: -100%;
+        top: 50%;
+        opacity: 1;
+        transform: scale(0.9) rotate(2deg);
+      }
+    }
+
+    /* ============================================
+CREEPER CHATBOX
+============================================ */
+    .creeper-chatbox {
+      position: fixed;
+      bottom: 12px;
+      left: 20px;
+      z-index: 9998;
+      display: flex;
+      align-items: flex-end;
+      gap: 15px;
+    }
+
+    .creeper-container {
+      display: flex;
+      align-items: flex-end;
+      gap: 15px;
+    }
+
+    .creeper-image {
+      width: 75px;
+      height: 140px;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.5));
+      transition: transform 0.3s ease;
+    }
+
+    .creeper-image:hover {
+      transform: scale(1.1);
+    }
+
+    .chat-bubble {
+      background-color: #ae00ff;
+      border: 3px solid #ffffff;
+      padding: 15px 20px;
+      min-width: 50px;
+      max-width: 260px;
+      position: relative;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.6);
+      margin-bottom: 20px;
+      transition: all 0.4s ease;
+      display: none;
+    }
+
+    .chat-bubble.show {
+      display: block;
+      animation: popIn 0.3s ease;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .chat-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: 15px;
+      left: -13px;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 10px 10px 10px 0;
+      border-color: transparent #ffffff transparent transparent;
+    }
+
+    .chat-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: 16px;
+      left: -9px;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 9px 9px 9px 0;
+      border-color: transparent #ae00ff transparent transparent;
+    }
+
+    .chat-bubble p {
+      margin: 0;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #000000;
+    }
+
+    /* ============================================
+STONE BUTTONS & MC ELEMENTS
+============================================ */
+    .stone-btn {
+      background: linear-gradient(135deg, #6d28d9, #a855f7, #6d28d9);
+      border-radius: 0.1px;
+      padding: 12px 20px;
+      font-family: 'Press Start 2P', cursive;
+      color: #FFF;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.8);
+      text-shadow: 2px 2px #000;
+      position: relative;
+      overflow: hidden;
+      border: none;
+    }
+
+    .stone-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      padding: 1.5px;
+      background: linear-gradient(120deg, #ffffff, #e700fc, #000000, #ffffff);
+      background-size: 300% 300%;
+      animation: purpleBorderFlow 3s linear infinite;
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    @keyframes purpleBorderFlow {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    .stone-btn:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 8px 18px rgba(168, 85, 247, 0.4), inset 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .stone-btn:active {
+      transform: translateY(1px);
+    }
+
+    .stone-btn-red {
+      background: linear-gradient(135deg, #991b1b, #dc2626, #991b1b);
+    }
+
+    .stone-btn-red::after {
+      background: linear-gradient(120deg, #ffffff, #ff0000, #000000, #ffffff);
+    }
+
+    .stone-btn-gold {
+      background: linear-gradient(135deg, #b45309, #f59e0b, #b45309);
+    }
+
+    .stone-btn-gold::after {
+      background: linear-gradient(120deg, #ffffff, #ffd700, #000000, #ffffff);
+    }
+
+    .stone-btn-blue {
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6, #1d4ed8);
+    }
+
+    .stone-btn-blue::after {
+      background: linear-gradient(120deg, #ffffff, #00a2ff, #000000, #ffffff);
+    }
+
+    .mouse-trail {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, rgba(132, 0, 255, 0.4) 50%, transparent 100%);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      animation: trailFade 0.6s ease-out forwards;
+      box-shadow: 0 0 10px rgba(186, 85, 255, 0.8), 0 0 20px rgba(138, 43, 226, 0.6), 0 0 30px rgba(138, 43, 226, 0.4);
+    }
+
+    @keyframes trailFade {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.3);
+      }
+    }
+
+    /* DASHBOARD OVERRIDES FOR MC THEME */
+    body {
+      background: transparent !important;
+      background-image: none !important;
+    }
+
+    body::after {
+      display: none !important;
+    }
+
+    .topbar {
+      background: url('https://lh3.googleusercontent.com/pw/AP1GczPSZFithNMgw3p0NfejCpVSDTcs4uBveqBbFIQhIYpNpQmHtH3hdvbLKfEVlYf08kgjmMfhrvW6q5gTzl0wiluQnke2OSErtyz9RDP-R6-5-4TiPN9xICRt3IDNc5uoaUlRfsRDFyLXIzQh5_3BlLUQ=w16-h16-s-no-gm?authuser=0') repeat-x center !important;
+      background-size: auto 100% !important;
+      border-bottom: 4px solid #5C4033 !important;
+      box-shadow: inset 0 -4px 6px rgba(0, 0, 0, 0.5), 0 5px 15px rgba(0, 0, 0, 0.8) !important;
+      padding: 12px 20px !important;
+    }
+
+    .sidebar {
+      background: rgba(10, 0, 20, 0.85) !important;
+      border-right: 4px solid #3E2723 !important;
+      backdrop-filter: blur(5px);
+    }
+
+    .card {
+      background: rgba(20, 10, 36, 0.75) !important;
+      border: 2px solid #5C4033 !important;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.8), inset 2px 2px 0 rgba(255, 255, 255, 0.1) !important;
+      backdrop-filter: blur(4px);
+    }
+
+    .card-hdr {
+      background: rgba(0, 0, 0, 0.6);
+      border-bottom: 2px solid #3E2723 !important;
+    }
+
+    .mc {
+      background: rgba(10, 0, 20, 0.8) !important;
+      border: 2px solid #5C4033 !important;
+    }
+
+    .mc-pixel-icon {
+      width: 24px;
+      height: 24px;
+      image-rendering: pixelated;
+      display: inline-block;
+      vertical-align: middle;
+      filter: drop-shadow(1px 1px 0 #000);
+    }
+
+    .mc-pixel-icon-lg {
+      width: 32px;
+      height: 32px;
+      image-rendering: pixelated;
+      display: inline-block;
+      vertical-align: middle;
+      filter: drop-shadow(2px 2px 0 #000);
+    }
+
+    .console-box,
+    .ai-box,
+    .chat-box,
+    .chat-input,
+    .hash-val {
+      background: rgba(0, 0, 0, 0.7) !important;
+      border: 2px solid #3E2723 !important;
+      box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Overwrite specific buttons */
+    .pbtn {
+      border-radius: 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- MC THEME ELEMENTS -->
+  <div id="endSky" class="end-sky"></div>
+
+  <div id="creeper-chatbox" class="creeper-chatbox">
+    <div class="creeper-container">
+      <img
+        src="https://lh3.googleusercontent.com/pw/AP1GczMisSr9c0bK2xlGhxKByf0vhSMsw9TGnhbqDZF_vSHoV8GdXAEA0rBey9PInXm3G3nlNulhazgUWJ1helzrZ44OBH63YsBGiDDc9hWp109XGkS8r3I9Pe28gbP0vO6kbAVb7c31aH5BGBDYUb37_O4C=w445-h938-s-no-gm?authuser=0"
+        alt="Creeper Mascot" class="creeper-image" id="creeper-image">
+      <div class="chat-bubble" id="creeper-bubble">
+        <p id="creeper-message">Monitoring system... Safe so far.</p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-logo">
+      <div class="tb-logo-icon"><img class="mc-pixel-icon"
+          src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/iron_chestplate.png"
+          alt="Shield"></div> RANZR
+    </div>
+    <div class="tb-nav">
+      <a href="/">HOME</a>
+      <a href="/dashboard" class="active">DASHBOARD</a>
+    </div>
+    <div class="tb-right">
+      <div class="sys-status">
+        <div class="sdot" id="status-dot"></div>
+        <span id="status-label">CONNECTING...</span>
+      </div>
+      <div class="tb-time" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <!-- LAYOUT -->
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sb-sec">
+        <div class="sb-lbl">MONITOR</div>
+        <div class="sb-item active" data-panel="overview"><span class="ico"><img class="mc-pixel-icon"
+              src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/spyglass.png"
+              alt="Desktop"></span>OVERVIEW</div>
+        <div class="sb-item" data-panel="threats"><span class="ico"><img class="mc-pixel-icon"
+              src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/blaze_powder.png"
+              alt="Warning"></span>THREAT LOG</div>
+        <div class="sb-item" data-panel="processes"><span class="ico"><img class="mc-pixel-icon"
+              src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/ender_eye.png"
+              alt="Search"></span>PROCESSES</div>
+      </div>
+      <div class="sb-sep"></div>
+      <div class="sb-sec">
+        <div class="sb-lbl">TOOLS</div>
+        <div class="sb-item" data-panel="chatbot"><span class="ico"><img class="mc-pixel-icon"
+              src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/enchanted_book.png"
+              alt="Chat"></span>AI CHATBOT</div>
+        <div class="sb-item" data-panel="reports"><span class="ico"><img class="mc-pixel-icon"
+              src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/book.png"
+              alt="Report"></span>REPORTS</div>
+        <div class="sb-item" data-panel="blockchain"><span class="ico"><img class="mc-pixel-icon"
+              src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/ender_pearl.png"
+              alt="Link"></span>BLOCKCHAIN</div>
+        <div class="sb-item" data-panel="simulator"><span class="ico"><img class="mc-pixel-icon"
+              src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/fire_charge.png"
+              alt="Gamepad"></span>SIMULATOR</div>
+      </div>
+      <div class="sb-sep"></div>
+      <div class="sb-sec">
+        <div class="sb-lbl">SYSTEM</div>
+        <div class="sb-item" data-panel="settings"><span class="ico"><img class="mc-pixel-icon"
+              src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/redstone.png"
+              alt="Gear"></span>SETTINGS</div>
+      </div>
+      <div class="sb-ver">RANZR v1.0</div>
+    </div>
+
+    <!-- MAIN PANELS -->
+    <div class="main">
+
+      <!-- ═══ OVERVIEW PANEL ═══ -->
+      <div class="panel active" id="panel-overview">
+        <!-- Metric row -->
+        <div class="mrow">
+          <div class="mc">
+            <div class="mc-lbl">CPU USAGE</div>
+            <span class="mc-val" id="cpu-value">--%</span>
+            <div class="mc-sub">live</div>
+          </div>
+          <div class="mc">
+            <div class="mc-lbl">MEMORY</div>
+            <span class="mc-val" id="memory-value">--%</span>
+            <div class="mc-sub">live</div>
+          </div>
+          <div class="mc">
+            <div class="mc-lbl">FILE CHANGES</div>
+            <span class="mc-val" id="filemod-value">--</span>
+            <div class="mc-sub">per scan</div>
+          </div>
+          <div class="mc">
+            <div class="mc-lbl">ENTROPY</div>
+            <span class="mc-val" id="entropy-value">--</span>
+            <div class="mc-sub">0.82 = danger</div>
+          </div>
+          <div class="mc">
+            <div class="mc-lbl">SUSP. PROCS</div>
+            <span class="mc-val" id="proccount-value" style="color:var(--r)">0</span>
+            <div class="mc-sub">detected</div>
+          </div>
+          <div class="mc">
+            <div class="mc-lbl">INCIDENTS</div>
+            <span class="mc-val" id="incident-count" style="color:var(--r)">0</span>
+            <div class="mc-sub">total</div>
+          </div>
+        </div>
+        <!-- Threat score + console -->
+        <div class="trow">
+          <div class="card">
+            <div class="card-hdr">
+              <span><span class="hi"><img class="mc-pixel-icon-lg"
+                    src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/nether_star.png"
+                    alt="Threat"></span>THREAT SCORE ENGINE</span>
+              <span id="severity-badge" class="sev-badge sev-safe"><img class="mc-pixel-icon"
+                  src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/iron_chestplate.png"
+                  alt="Shield"> SAFE</span>
+            </div>
+            <div class="card-body">
+              <div class="score-wrap">
+                <div class="score-big" id="threat-score-value">--</div>
+                <div class="score-lbl">OVERALL THREAT SCORE / 100</div>
+              </div>
+              <div class="hbw">
+                <div class="hbl"><span>OVERALL THREAT</span><span id="ts-pct">--%</span></div>
+                <div class="hbt">
+                  <div class="hbf" id="threat-bar-fill"
+                    style="width:0%;background:linear-gradient(90deg,#e84c3d,#ff8800)"></div>
+                </div>
+              </div>
+              <div class="hbw">
+                <div class="hbl"><span>ANOMALY SCORE (I-FOREST)</span><span id="an-pct">--</span></div>
+                <div class="hbt">
+                  <div class="hbf" id="anomaly-bar-fill" style="width:0%;background:#e84c3d"></div>
+                </div>
+              </div>
+              <div class="hbw">
+                <div class="hbl"><span>SUPERVISED SCORE (RF)</span><span id="sup-pct">--</span></div>
+                <div class="hbt">
+                  <div class="hbf" id="supervised-bar-fill" style="width:0%;background:#56b4d3"></div>
+                </div>
+              </div>
+              <div class="hbw">
+                <div class="hbl"><span>ENTROPY SPIKE (SHANNON)</span><span id="en-pct">--</span></div>
+                <div class="hbt">
+                  <div class="hbf" id="entropy-bar-fill" style="width:0%;background:#f0c040"></div>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="stone-btn" id="monitor-btn">START MONITORING</button>
+                <button class="stone-btn stone-btn-red" id="force-scan-btn">FORCE SCAN</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span><span class="hi"><img class="mc-pixel-icon"
+                    src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/iron_pickaxe.png"
+                    alt="Terminal"></span>SYSTEM CONSOLE</span>
+              <button class="pbtn" onclick="clearConsole()"
+                style="font-size:6px;padding:3px 7px;background:transparent;color:var(--b);border:1px solid var(--b);cursor:pointer;box-shadow:1px 1px 0 #1a4060;">CLEAR</button>
+            </div>
+            <div class="card-body" style="padding:8px;">
+              <div class="console-box" id="console-box">
+                <div class="cl muted">RANZR ready. Click START MONITORING to begin.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Bottom Row: AI Explanation + Right Column -->
+        <div class="trow">
+          <!-- LEFT: AI Explanation -->
+          <div class="card">
+            <div class="card-hdr"><span><span class="hi"><img class="mc-pixel-icon"
+                    src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/knowledge_book.png"
+                    alt="Bot"></span>AI THREAT EXPLANATION (OLLAMA)</span>
+              <span style="font-size:6px;color:#3a5;">works offline + Gemini API if configured</span>
+            </div>
+            <div class="card-body">
+              <div class="ai-box" id="ai-explanation-box">Run a scan, then click GENERATE EXPLANATION for AI threat
+                analysis (Gemini or offline engine)...</div>
+              <div class="btn-row">
+                <button class="stone-btn stone-btn-blue" id="explain-btn"><img class="mc-pixel-icon"
+                    src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/enchanted_book.png"
+                    alt="Chat"> GENERATE EXPLANATION</button>
+              </div>
+            </div>
+          </div>
+          <!-- RIGHT: Suspicious Processes + Forensic Report -->
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <!-- Suspicious Processes -->
+            <div class="card">
+              <div class="card-hdr"><span><span class="hi"><img class="mc-pixel-icon"
+                      src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/ender_eye.png"
+                      alt="Search"></span>SUSPICIOUS PROCESSES</span></div>
+              <div class="card-body" style="padding:8px;">
+                <table class="ptable">
+                  <thead>
+                    <tr>
+                      <th>PID</th>
+                      <th>PROCESS NAME</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-proc-list">
+                    <tr>
+                      <td colspan="2" style="color:#333;font-size:13px;">No suspicious processes.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <!-- Forensic Report Generator -->
+            <div class="card">
+              <div class="card-hdr"><span><span class="hi"><img class="mc-pixel-icon"
+                      src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/book.png"
+                      alt="Report"></span>FORENSIC REPORT GENERATOR</span></div>
+              <div class="card-body">
+                <div style="font-size:6px;color:#444;margin-bottom:4px;">PDF HASH (SHA-256)</div>
+                <div class="hash-val" id="ov-pdf-hash-value">run scan first</div>
+                <div style="font-size:6px;color:#444;margin:8px 0 4px;">BLOCKCHAIN PAYLOAD HASH — send to Nilesh</div>
+                <div class="hash-val" id="ov-blockchain-hash-value">run scan first</div>
+                <div class="btn-row">
+                  <button class="stone-btn stone-btn-gold" id="report-btn"><img class="mc-pixel-icon"
+                      src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/book.png"
+                      alt="Report"> GENERATE REPORT</button>
+                  <button class="stone-btn" id="download-report-btn" onclick="downloadReport()"
+                    style="opacity:0.4;cursor:not-allowed;">DOWNLOAD REPORT</button>
+                  <button class="mc-folder-btn" onclick="openReportsFolder()" title="Open reports folder in Explorer">
+                    <span class="mc-folder-icon"><img class="mc-pixel-icon"
+                        src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/gold_ingot.png"
+                        style="width:14px;height:14px;vertical-align:middle;"></span>
+                    <span class="mc-folder-text">OPEN REPORTS FOLDER</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ THREAT LOG PANEL ═══ -->
+      <div class="panel" id="panel-threats">
+        <div class="card">
+          <div class="card-hdr"><span><span class="hi"><img class="mc-pixel-icon"
+                  src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/filled_map.png"
+                  alt="List"></span>FULL THREAT LOG</span>
+            <button class="pbtn" onclick="loadLogs()"
+              style="font-size:6px;padding:4px 8px;background:transparent;color:var(--pu);border:1px solid var(--pu);cursor:pointer;">REFRESH</button>
+          </div>
+          <div class="card-body" style="padding:8px;">
+            <div class="console-box" id="threat-log-box" style="height:420px;">
+              <div class="cl muted">Loading logs...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PROCESSES PANEL ═══ -->
+      <div class="panel" id="panel-processes">
+        <div class="card">
+          <div class="card-hdr"><span><span class="hi"><img class="mc-pixel-icon"
+                  src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/ender_eye.png"
+                  alt="Search"></span>SUSPICIOUS PROCESSES</span>
+            <button class="pbtn" onclick="refreshProcesses()"
+              style="font-size:6px;padding:4px 8px;background:transparent;color:var(--pu);border:1px solid var(--pu);cursor:pointer;">REFRESH</button>
+          </div>
+          <div class="card-body" style="padding:8px;">
+            <table class="ptable">
+              <thead>
+                <tr>
+                  <th>PID</th>
+                  <th>PROCESS NAME</th>
+                  <th>ACTION</th>
+                </tr>
+              </thead>
+              <tbody id="proc-tbody">
+                <tr>
+                  <td colspan="3" style="color:#333;padding:10px;">No suspicious processes detected.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span><span class="hi"><img class="mc-pixel-icon"
+                  src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/diamond.png"
+                  alt="Chart"></span>WATCHED DIRECTORIES</span></div>
+          <div class="card-body">
+            <div id="watch-paths-list" style="font-family:var(--mo);font-size:15px;color:#555;line-height:2;">Loading...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ CHATBOT PANEL ═══ -->
+      <div class="panel" id="panel-chatbot">
+        <div class="card">
+          <div class="card-hdr"><span><span class="hi"><img class="mc-pixel-icon"
+                  src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/enchanted_book.png"
+                  alt="Chat"></span>RANZR AI SOC ANALYST CHATBOT</span>
+            <span style="font-size:6px;color:#3a5;">offline engine + Gemini (optional)</span>
+          </div>
+          <div class="card-body">
+            <div class="chat-box" id="chat-box">
+              <div class="chat-msg bot"><img class="mc-pixel-icon"
+                  src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/iron_chestplate.png"
+                  alt="Shield"> RANZR SOC Analyst online. Ask me anything about the current threat status, recent
+                incidents, or cybersecurity best practices.</div>
+            </div>
+            <div class="chat-input-row">
+              <input class="chat-input" id="chat-input" type="text"
+                placeholder="Ask about threats, incidents, recommendations..."
+                onkeydown="if(event.key==='Enter')sendChat()" />
+              <button class="stone-btn" onclick="sendChat()">SEND</button>
+            </div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="stone-btn stone-btn-blue" onclick="quickAsk('What is the current threat level?')">Threat
+                Status</button>
+              <button class="stone-btn stone-btn-blue" onclick="quickAsk('Explain the latest incident.')">Latest
+                Incident</button>
+              <button class="stone-btn stone-btn-blue"
+                onclick="quickAsk('What should I do right now?')">Recommendations</button>
+              <button class="stone-btn stone-btn-blue" onclick="quickAsk('What is ransomware entropy analysis?')">How
+                Entropy Works</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ REPORTS PANEL ═══ -->
+      <div class="panel" id="panel-reports">
+        <div class="trow">
+          <div class="card">
+            <div class="card-hdr"><span><span class="hi"><img class="mc-pixel-icon"
+                    src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/book.png"
+                    alt="Report"></span>GENERATE REPORT</span></div>
+            <div class="card-body">
+              <p style="font-family:var(--mo);font-size:16px;color:#666;margin-bottom:12px;">
+                Generates a full forensic PDF report for the latest scan. The PDF is SHA-256 hashed and saved to the
+                /reports/ folder.
+              </p>
+              <div style="font-size:6px;color:#444;margin-bottom:5px;">PDF SHA-256 HASH</div>
+              <div class="hash-val" id="pdf-hash-value">-- run scan first --</div>
+              <div class="btn-row">
+                <button class="stone-btn stone-btn-gold" id="report-btn-2"><img class="mc-pixel-icon"
+                    src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/book.png"
+                    alt="Report"> GENERATE REPORT</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span><span class="hi"><img class="mc-pixel-icon"
+                    src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/gold_ingot.png"
+                    alt="Folder"></span>SAVED REPORTS</span>
+              <button class="pbtn" onclick="loadReports()"
+                style="font-size:6px;padding:4px 8px;background:transparent;color:var(--pu);border:1px solid var(--pu);cursor:pointer;">REFRESH</button>
+            </div>
+            <div class="card-body" style="max-height:280px;overflow-y:auto;padding:8px;">
+              <div id="reports-list" style="font-family:var(--mo);font-size:14px;color:#444;">Loading...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ BLOCKCHAIN PANEL ═══ -->
+      <div class="panel" id="panel-blockchain">
+        <div class="card">
+          <div class="card-hdr"><span><span class="hi"><img class="mc-pixel-icon"
+                  src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/ender_pearl.png"
+                  alt="Link"></span>BLOCKCHAIN EVIDENCE LOGGER</span>
+            <span style="font-size:6px;color:#333;">Algorand TestNet</span>
+          </div>
+          <div class="card-body">
+            <p style="font-family:var(--mo);font-size:16px;color:#666;margin-bottom:14px;line-height:1.7;">
+              After generating a report, the incident data is SHA-256 hashed and prepared as an Algorand blockchain
+              payload.
+              This hash is immutable proof of the incident — it cannot be altered after submission.
+            </p>
+            <div style="font-size:6px;color:#444;margin-bottom:5px;">BLOCKCHAIN PAYLOAD HASH (SHA-256)</div>
+            <div class="hash-val" id="blockchain-hash-value">-- generate a report first --</div>
+            <div style="font-size:6px;color:#444;margin:12px 0 5px;">RAW PAYLOAD JSON</div>
+            <div class="hash-val" id="payload-json-value" style="max-height:100px;overflow-y:auto;font-size:11px;">--
+              generate a report first --</div>
+            <div class="btn-row">
+              <button class="stone-btn stone-btn-blue" onclick="copyBlockchainHash()">COPY HASH</button>
+              <button class="stone-btn stone-btn-gold" id="report-btn-bc"><img class="mc-pixel-icon"
+                  src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/book.png"
+                  alt="Report"> GENERATE REPORT + HASH</button>
+            </div>
+            <p style="font-family:var(--mo);font-size:14px;color:#333;margin-top:12px;">
+              → Hand this hash to Nilesh for Algorand TestNet submission via py-algorand-sdk.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ SIMULATOR PANEL ═══ -->
+      <div class="panel" id="panel-simulator">
+        <div class="card">
+          <div class="card-hdr"><span><span class="hi"><img class="mc-pixel-icon"
+                  src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/fire_charge.png"
+                  alt="Gamepad"></span>RANSOMWARE ATTACK SIMULATOR</span>
+            <span style="font-size:6px;color:var(--r);">SAFE DEMO ONLY</span>
+          </div>
+          <div class="card-body">
+            <p style="font-family:var(--mo);font-size:17px;color:#777;line-height:1.7;margin-bottom:14px;">
+              Safely simulates ransomware-like behavior (rapid file creation, high entropy writes, CPU spikes)
+              using temporary dummy files. All files are cleaned up automatically. Used to test RANZR detection.
+            </p>
+            <div style="font-size:6px;color:#444;margin-bottom:8px;">SIMULATION DURATION (SECONDS)</div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+              <input type="range" id="sim-duration" min="10" max="120" value="30" style="flex:1;accent-color:var(--r);"
+                oninput="document.getElementById('sim-dur-val').textContent=this.value+'s'" />
+              <span class="thresh-val" id="sim-dur-val">30s</span>
+            </div>
+            <div class="btn-row">
+              <button class="stone-btn stone-btn-red" id="sim-btn" onclick="runSimulator()"><img class="mc-pixel-icon"
+                  src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/fire_charge.png"
+                  alt="Gamepad"> START SIMULATION</button>
+            </div>
+            <div style="margin-top:12px;">
+              <div style="font-size:6px;color:#444;margin-bottom:5px;">SIMULATOR LOG</div>
+              <div class="console-box" id="sim-log" style="height:180px;">
+                <div class="cl muted">Click START SIMULATION — then watch the Overview dashboard for detections.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ SETTINGS PANEL ═══ -->
+      <div class="panel" id="panel-settings">
+        <div class="card">
+          <div class="card-hdr"><span><span class="hi"><img class="mc-pixel-icon"
+                  src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/redstone.png"
+                  alt="Gear"></span>RANZR SETTINGS</span></div>
+          <div class="card-body">
+            <div class="setting-row">
+              <div>
+                <div class="setting-lbl">AUTO RESPONSE</div>
+                <div class="setting-sub">Automatically kill suspicious processes on threat detection</div>
+              </div>
+              <div class="toggle on" id="toggle-autoresponse" onclick="toggleSetting(this)"></div>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-lbl">VOICE ALERTS</div>
+                <div class="setting-sub">ElevenLabs voice warning on High Risk / Critical</div>
+              </div>
+              <div class="toggle on" id="toggle-voice" onclick="toggleSetting(this)"></div>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-lbl">AUTO PDF REPORT</div>
+                <div class="setting-sub">Generate PDF report automatically on threat detection</div>
+              </div>
+              <div class="toggle on" id="toggle-pdfreport" onclick="toggleSetting(this)"></div>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-lbl">BLOCKCHAIN LOGGING</div>
+                <div class="setting-sub">Prepare Algorand payload on each incident</div>
+              </div>
+              <div class="toggle on" id="toggle-blockchain" onclick="toggleSetting(this)"></div>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-lbl">SCAN INTERVAL</div>
+                <div class="setting-sub">How often the dashboard polls for live data</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <input type="range" id="scan-interval" min="1" max="10" value="3"
+                  style="width:100px;accent-color:var(--g);"
+                  oninput="document.getElementById('scan-int-val').textContent=this.value+'s';updateScanInterval(this.value)" />
+                <span class="thresh-val" id="scan-int-val">3s</span>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-lbl">ALERT THRESHOLD</div>
+                <div class="setting-sub">Minimum score to trigger Critical alert</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <input type="range" id="alert-threshold" min="50" max="100" value="85"
+                  style="width:100px;accent-color:var(--r);"
+                  oninput="document.getElementById('thresh-val').textContent=this.value" />
+                <span class="thresh-val" id="thresh-val">85</span>
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:16px;">
+              <button class="stone-btn" onclick="saveSettings()">SAVE SETTINGS</button>
+              <button class="stone-btn stone-btn-red" onclick="resetSettings()">RESET DEFAULTS</button>
+            </div>
+            <div id="settings-msg" style="font-family:var(--mo);font-size:16px;color:var(--g);margin-top:8px;"></div>
+          </div>
+        </div>
+        <!-- API Keys reminder -->
+        <div class="card">
+          <div class="card-hdr"><span><span class="hi"><img class="mc-pixel-icon"
+                  src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/name_tag.png"
+                  alt="Key"></span>API KEYS (config/settings.yaml)</span></div>
+          <div class="card-body">
+            <p style="font-family:var(--mo);font-size:16px;color:#555;line-height:1.8;">
+              Edit <strong style="color:var(--g)">config/settings.yaml</strong> to add your API keys:<br /><br />
+              <span style="color:var(--b)">elevenlabs_api_key</span> → free at elevenlabs.io (voice alerts)<br />
+              <span style="color:var(--b)">online_llm_api_key</span> → free at console.groq.com (online AI)<br /><br />
+              For local AI: Configure Gemini API key in <span style="color:var(--gold)">settings.yaml</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end main -->
+  </div><!-- end layout -->
+
+  <script>
+    const API = "http://localhost:5000/api";
+    let isMonitoring = false;
+    let pollInterval = null;
+    let scanIntervalMs = 3000;
+    let incidentCache = null;
+
+    // ── Helpers ───────────────────────────────────────────────────────────────────
+    const $ = id => document.getElementById(id);
+    const setText = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+    function setBar(id, val, max) {
+      const el = $(id); if (!el) return;
+      el.style.width = Math.min((val / max) * 100, 100) + "%";
+      // Color by value
+      const pct = val / max;
+      if (id === "threat-bar-fill") {
+        if (pct > 0.85) el.style.background = "#e84c3d";
+        else if (pct > 0.70) el.style.background = "linear-gradient(90deg,#e84c3d,#ff8800)";
+        else if (pct > 0.40) el.style.background = "#f0c040";
+        else el.style.background = "#5dba47";
+      }
+    }
+    function addLog(msg, type) {
+      type = type || "info";
+      const box = $("console-box"); if (!box) return;
+      const d = document.createElement("div"); d.className = "cl " + type;
+      const ts = new Date().toLocaleTimeString("en-GB", { hour12: false });
+      d.textContent = "[" + ts + "] " + msg;
+      box.appendChild(d);
+      while (box.children.length > 100) box.removeChild(box.firstChild);
+      box.scrollTop = box.scrollHeight;
+    }
+    function clearConsole() { const b = $("console-box"); if (b) b.innerHTML = "<div class='cl muted'>Console cleared.</div>"; }
+    function setSevBadge(sev) {
+      const b = $("severity-badge"); if (!b) return;
+      b.innerHTML = '<img class="mc-pixel-icon-lg" src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/nether_star.png" alt="Threat"> ' + sev.toUpperCase();
+      b.className = "sev-badge";
+      if (sev === "Critical") b.classList.add("sev-critical");
+      else if (sev === "High Risk") b.classList.add("sev-high");
+      else if (sev === "Suspicious") b.classList.add("sev-suspicious");
+      else b.classList.add("sev-safe");
+    }
+
+    // ── Sidebar navigation ────────────────────────────────────────────────────────
+    document.querySelectorAll(".sb-item[data-panel]").forEach(function (item) {
+      item.addEventListener("click", function () {
+        document.querySelectorAll(".sb-item").forEach(function (x) { x.classList.remove("active"); });
+        document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
+        item.classList.add("active");
+        const panel = $("panel-" + item.getAttribute("data-panel"));
+        if (panel) panel.classList.add("active");
+        // Lazy-load panel data
+        const pname = item.getAttribute("data-panel");
+        if (pname === "threats") loadLogs();
+        if (pname === "processes") refreshProcesses();
+        if (pname === "reports") loadReports();
+      });
+    });
+
+    // ── Clock ─────────────────────────────────────────────────────────────────────
+    function tick() { $("clock").textContent = new Date().toLocaleTimeString("en-GB", { hour12: false }); }
+    tick(); setInterval(tick, 1000);
+
+    // ── Status check ──────────────────────────────────────────────────────────────
+    async function checkStatus() {
+      try {
+        const r = await fetch(API + "/status"); await r.json();
+        $("status-dot").style.background = "#5dba47";
+        $("status-label").textContent = "SYSTEM ACTIVE";
+        addLog("Connected to RANZR backend.", "safe");
+      } catch (e) {
+        $("status-dot").style.background = "#e84c3d";
+        $("status-label").textContent = "BACKEND OFFLINE";
+        addLog("Cannot reach Flask. Run: python3 ranzr_launcher.py", "danger");
+      }
+    }
+
+    var lastSeverity = "Safe";
+    function renderState(data) {
+      const score = data.threat_score || 0;
+      const sev = data.severity || "Safe";
+      const anomaly = data.anomaly_score || 0;
+      const sup = data.supervised_score || 0;
+      const entropy = data.entropy_score || 0;
+
+      setText("threat-score-value", score.toFixed(1));
+      setText("ts-pct", score.toFixed(1) + "%");
+      setText("an-pct", anomaly.toFixed(3));
+      setText("sup-pct", sup.toFixed(3));
+      setText("en-pct", entropy.toFixed(3));
+
+      setBar("threat-bar-fill", score, 100);
+      setBar("anomaly-bar-fill", anomaly, 1);
+      setBar("supervised-bar-fill", sup, 1);
+      setBar("entropy-bar-fill", entropy, 1);
+
+      setText("cpu-value", (data.cpu_usage || 0).toFixed(1) + "%");
+      setText("memory-value", (data.memory_usage || 0).toFixed(1) + "%");
+      setText("filemod-value", data.file_mod_count || 0);
+      setText("entropy-value", entropy.toFixed(3));
+      setText("proccount-value", (data.suspicious_processes || []).length || data.new_process_count || 0);
+      setText("incident-count", data.incident_count || 0);
+
+      setSevBadge(sev);
+      updateProcTable(data.suspicious_processes || []);
+
+      // Only trigger intensive alerts on state CHANGE
+      if (sev !== lastSeverity) {
+        const t = score > 85 ? "danger" : score > 70 ? "warn" : score > 40 ? "warn" : "safe";
+        addLog("Score:" + score.toFixed(1) + " | " + sev + " | Entropy:" + entropy.toFixed(3) + " | CPU:" + (data.cpu_usage || 0).toFixed(1) + "%", t);
+
+        if (sev === "Critical" || sev === "High Risk") {
+          document.body.classList.add("flash-danger");
+          setTimeout(function () { document.body.classList.remove("flash-danger"); }, 1200);
+          if (sev === "Critical") {
+            addLog("⚠️ CRITICAL THREAT DETECTED — auto-response initiated!", "danger");
+            showToast("CRITICAL THREAT DETECTED!", "danger");
+          }
+        } else if (sev === "Safe" && (lastSeverity === "Critical" || lastSeverity === "High Risk")) {
+          addLog("✅ System returned to safe state.", "safe");
+          showToast("Threat resolved. System safe.", "safe");
+        }
+        lastSeverity = sev;
+      }
+    }
+
+    // ── Live fetch ────────────────────────────────────────────────────────────────
+    async function fetchLive() {
+      try {
+        const r = await fetch(API + "/live?_t=" + Date.now()); const data = await r.json();
+        if (data.status === "offline") { await runSim(); return; }
+        incidentCache = data;
+        renderState(data);
+        // Update watched paths if available
+        if (data.watch_paths) {
+          const el = $("watch-paths-list");
+          if (el) el.innerHTML = data.watch_paths.map(function (p) { return '<div><img class="mc-pixel-icon" src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/gold_ingot.png" style="width:14px;height:14px;vertical-align:middle;"> ' + p + '</div>'; }).join("");
+        }
+      } catch (e) {
+        // Backend unreachable
+        const stat = $("sys-status");
+        if (stat && stat.innerHTML.includes("ACTIVE")) {
+          stat.innerHTML = '<div class="online-indicator" style="background:var(--r);box-shadow:0 0 6px var(--r);"></div> SYSTEM OFFLINE';
+        }
+      }
+    }
+
+    // ── Simulated scan (demo if service not running) ──────────────────────────────
+    // ── Demo sim engine ───────────────────────────────────────────────────────────
+    var demoIncidentCount = 0;
+
+    var SUSPECT_POOL = [
+      { pid: 4821, name: "cryptomine.exe" },
+      { pid: 3312, name: "svchost32.exe" },
+      { pid: 9901, name: "ransom_drop.py" },
+      { pid: 2280, name: "mimikatz.exe" },
+      { pid: 5544, name: "keylogger.dll" },
+      { pid: 7723, name: "netcat.exe" },
+      { pid: 1190, name: "wscript_hijack.vbs" },
+      { pid: 6631, name: "shadow_delete.bat" },
+      { pid: 8847, name: "exfil_agent.exe" },
+      { pid: 3309, name: "cmd_hidden.exe" },
+      { pid: 4410, name: "lsass_dump.exe" },
+      { pid: 5503, name: "encryptor_v2.exe" },
+      { pid: 7124, name: "persistence_hook.exe" },
+      { pid: 2987, name: "reverse_shell.py" },
+      { pid: 6010, name: "dropper_stage2.exe" },
+      { pid: 1337, name: "payload_inject.exe" },
+      { pid: 8821, name: "ram_scraper.exe" },
+      { pid: 4422, name: "cred_harvest.bat" },
+    ];
+
+    function rndProcs(n) {
+      return [...SUSPECT_POOL].sort(function () { return Math.random() - 0.5; }).slice(0, n);
+    }
+
+    // Weighted scenario picker — 10% safe, 25% suspicious, 35% high, 30% critical
+    function pickScenario() {
+      var r = Math.random() * 100;
+      if (r < 10) return 0;   // Safe
+      if (r < 35) return 1;   // Suspicious
+      if (r < 70) return 2;   // High Risk
+      return 3;             // Critical
+    }
+
+    function ri(lo, hi) { return Math.floor(lo + Math.random() * (hi - lo + 1)); }
+    function rf(lo, hi) { return lo + Math.random() * (hi - lo); }
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    function buildDemoScan() {
+      var sc = pickScenario();
+      var pc, d;
+
+      if (sc === 0) {
+        // ── Safe ──────────────────────────────────────────────────────────────────
+        pc = 0;
+        d = {
+          threat_score: rf(4, 28),
+          severity: "Safe",
+          anomaly_score: rf(0.01, 0.09),
+          entropy_score: rf(0.02, 0.12),
+          cpu_usage: rf(2, 18),
+          memory_usage: rf(14, 34),
+          file_mod_count: ri(0, 15),
+          rename_count: ri(0, 4),
+          new_process_count: 0,
+          suspicious_processes: []
+        };
+
+      } else if (sc === 1) {
+        // ── Suspicious ────────────────────────────────────────────────────────────
+        pc = ri(1, 3);
+        if (Math.random() > 0.35) demoIncidentCount++;
+        d = {
+          threat_score: rf(41, 68),
+          severity: "Suspicious",
+          anomaly_score: rf(0.28, 0.58),
+          entropy_score: rf(0.30, 0.55),
+          cpu_usage: rf(30, 65),
+          memory_usage: rf(28, 58),
+          file_mod_count: ri(80, 310),
+          rename_count: ri(30, 120),
+          new_process_count: pc,
+          suspicious_processes: rndProcs(pc)
+        };
+
+      } else if (sc === 2) {
+        // ── High Risk ─────────────────────────────────────────────────────────────
+        pc = ri(2, 5);
+        demoIncidentCount++;
+        d = {
+          threat_score: rf(70, 86),
+          severity: "High Risk",
+          anomaly_score: rf(0.58, 0.82),
+          entropy_score: rf(0.55, 0.78),
+          cpu_usage: rf(58, 88),
+          memory_usage: rf(50, 80),
+          file_mod_count: ri(350, 850),
+          rename_count: ri(140, 380),
+          new_process_count: pc,
+          suspicious_processes: rndProcs(pc)
+        };
+
+      } else {
+        // ── Critical ──────────────────────────────────────────────────────────────
+        pc = ri(3, 7);
+        demoIncidentCount++;
+        d = {
+          threat_score: rf(86, 100),
+          severity: "Critical",
+          anomaly_score: rf(0.80, 1.00),
+          entropy_score: rf(0.76, 1.00),
+          cpu_usage: rf(82, 99),
+          memory_usage: rf(68, 97),
+          file_mod_count: ri(700, 1400),
+          rename_count: ri(260, 620),
+          new_process_count: pc,
+          suspicious_processes: rndProcs(pc)
+        };
+      }
+
+      d.threat_score = clamp(d.threat_score, 0, 100);
+      d.anomaly_score = clamp(d.anomaly_score, 0, 1);
+      d.entropy_score = clamp(d.entropy_score, 0, 1);
+      d.cpu_usage = clamp(d.cpu_usage, 0, 100);
+      d.memory_usage = clamp(d.memory_usage, 0, 100);
+      d.incident_count = demoIncidentCount;
+      return d;
+    }
+
+    async function runSim() {
+      var data = buildDemoScan();
+      incidentCache = data;
+      renderState(data);
+      addLog("(Demo) " + data.severity + " | Score:" + data.threat_score.toFixed(1)
+        + " | Procs:" + data.suspicious_processes.length
+        + " | Incidents:" + data.incident_count, "muted");
+    }
+
+    // ── Force scan button ─────────────────────────────────────────────────────────
+    async function forceScan() {
+      addLog("Force scan triggered...", "info");
+      // Try live backend first; if anything fails, run local demo sim
+      try {
+        var ctrl = new AbortController();
+        var tid = setTimeout(function () { ctrl.abort(); }, 1500);
+        var r = await fetch(API + "/live", { signal: ctrl.signal });
+        clearTimeout(tid);
+        var live = await r.json();
+        if (live && live.threat_score > 0) { incidentCache = live; renderState(live); return; }
+      } catch (e) { }
+      // Backend offline or returned no data — use rich local sim
+      await runSim();
+    }
+
+    // ── Toggle monitoring ─────────────────────────────────────────────────────────
+    function toggleMonitoring() {
+      const btn = $("monitor-btn");
+      if (!isMonitoring) {
+        isMonitoring = true;
+        if (btn) { btn.innerHTML = ' STOP MONITORING'; btn.classList.add("on"); }
+        addLog("Live monitoring started (every " + scanIntervalMs / 1000 + "s).", "safe");
+        fetchLive();
+        pollInterval = setInterval(fetchLive, scanIntervalMs);
+      } else {
+        isMonitoring = false;
+        clearInterval(pollInterval);
+        if (btn) { btn.innerHTML = 'START MONITORING'; btn.classList.remove("on"); }
+        addLog("Monitoring stopped.", "warn");
+      }
+    }
+    function updateScanInterval(v) {
+      scanIntervalMs = parseInt(v) * 1000;
+      if (isMonitoring) { clearInterval(pollInterval); pollInterval = setInterval(fetchLive, scanIntervalMs); }
+    }
+
+    // ── Load logs ─────────────────────────────────────────────────────────────────
+    async function loadLogs() {
+      try {
+        const r = await fetch(API + "/incidents?_t=" + Date.now()); const data = await r.json();
+        const box = $("console-box");
+        const tbox = $("threat-log-box");
+
+        let cHtml = "";
+        let tHtml = "";
+
+        data.logs.forEach(function (line) {
+          let t = "info";
+          let dLine = line;
+
+          if (line.includes("THREAT") || line.includes("ERROR") || line.includes("High Risk") || line.includes("Critical")) t = "danger";
+          else if (line.includes("WARNING")) t = "warn";
+
+          if (line.includes("{") && line.includes("}")) {
+            try {
+              let jStr = line.substring(line.indexOf("{"));
+              let obj = JSON.parse(jStr);
+              if (obj.event_type) {
+                let tsStr = line.substring(0, line.indexOf("{")).trim();
+                dLine = tsStr + " [" + obj.event_type + "] Score: " + (obj.details?.threat_score || 0) + " | " + (obj.details?.severity || "Unknown");
+                if (obj.details?.last_file) {
+                  let fp = obj.details.last_file;
+                  dLine += " | File: " + fp.substring(fp.lastIndexOf("\\\\") + 2);
+                }
+              }
+            } catch (e) { }
+          }
+
+          cHtml += "<div class='cl " + t + "'>" + dLine + "</div>";
+          tHtml += "<div class='cl " + t + "'>" + dLine + "</div>";
+        });
+
+        if (box) { box.innerHTML = cHtml; box.scrollTop = box.scrollHeight; }
+        if (tbox) { tbox.innerHTML = tHtml; tbox.scrollTop = tbox.scrollHeight; }
+      } catch (e) { }
+    }
+
+    // ── Processes table ───────────────────────────────────────────────────────────
+    function updateProcTable(procs) {
+      const tbody = $("proc-tbody"); if (!tbody) return;
+      tbody.innerHTML = "";
+      const ovTbody = $("overview-proc-list");
+      if (ovTbody) ovTbody.innerHTML = "";
+      if (!procs || procs.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='3' style='color:#333;padding:10px;font-family:var(--mo);font-size:14px;'>No suspicious processes detected.</td></tr>";
+        if (ovTbody) ovTbody.innerHTML = "<tr><td colspan='2' style='color:#333;font-size:13px;'>No suspicious processes.</td></tr>";
+        return;
+      }
+      procs.forEach(function (p) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td style='color:var(--r)'>" + p.pid + "</td>"
+          + "<td>" + p.name + "</td>"
+          + "<td><button class='pbtn btn-r' style='font-size:6px;padding:3px 7px;' onclick='killProc(" + p.pid + ")'>"
+          + "KILL</button></td>";
+        tbody.appendChild(tr);
+        if (ovTbody) {
+          const tr2 = document.createElement("tr");
+          tr2.innerHTML = "<td style='color:var(--r)'>" + p.pid + "</td><td>" + p.name + "</td>";
+          ovTbody.appendChild(tr2);
+        }
+      });
+    }
+    async function refreshProcesses() {
+      try {
+        const r = await fetch(API + "/live");
+        const data = await r.json();
+        if (data && data.threat_score > 0) {
+          updateProcTable(data.suspicious_processes || []);
+          if (data.watch_paths) {
+            const el = $("watch-paths-list");
+            if (el) el.innerHTML = data.watch_paths.map(function (p) { return '<div style="padding:3px 0;border-bottom:1px solid #141820;"><img class="mc-pixel-icon" src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/gold_ingot.png" style="width:14px;height:14px;vertical-align:middle;"> ' + p + '</div>'; }).join("");
+          }
+          return;
+        }
+      } catch (e) { }
+      // Backend offline — show last sim result
+      if (incidentCache) updateProcTable(incidentCache.suspicious_processes || []);
+    }
+    async function killProc(pid) {
+      if (!confirm("Terminate process PID " + pid + "?")) return;
+      const r = await fetch(API + "/terminate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pid: pid }) });
+      const data = await r.json();
+      addLog(data.success ? "Killed PID " + pid : "Failed to kill PID " + pid, data.success ? "safe" : "danger");
+      refreshProcesses();
+    }
+
+
+
+    // ── AI Explanation ────────────────────────────────────────────────────────────
+    async function requestExplanation() {
+      const box = $("ai-explanation-box"); if (!box) return;
+      if (!incidentCache) { box.textContent = "Run a scan first."; return; }
+      box.textContent = "⏳ Querying AI engine (Gemini if available, offline engine as fallback)...";
+      try {
+        const r = await fetch(API + "/explain", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(incidentCache) });
+        const data = await r.json();
+        box.textContent = data.explanation;
+        addLog("AI explanation generated.", "safe");
+      } catch (e) { box.textContent = "Error: " + e.message; }
+    }
+
+    // ── Generate Report ───────────────────────────────────────────────────────────
+    var lastReportFile = null;
+    async function generateReport() {
+      if (!incidentCache) { addLog("Run a scan first.", "warn"); return; }
+      addLog("Generating forensic PDF report...", "info");
+      try {
+        const r = await fetch(API + "/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(incidentCache) });
+        const data = await r.json();
+        if (data.error) { addLog("Report error: " + data.error, "danger"); return; }
+        setText("pdf-hash-value", data.pdf_hash || "N/A");
+        setText("blockchain-hash-value", data.blockchain_hash || "N/A");
+        setText("payload-json-value", data.payload_json || "N/A");
+        setText("ov-pdf-hash-value", data.pdf_hash || "N/A");
+        setText("ov-blockchain-hash-value", data.blockchain_hash || "N/A");
+        addLog("Report saved! Hash: " + (data.pdf_hash || "").slice(0, 20) + "...", "safe");
+        addLog("Blockchain hash: " + (data.blockchain_hash || "").slice(0, 20) + "...", "info");
+        lastReportFile = data.pdf_filename || data.filename || "latest_report.pdf";
+        const dlBtn = document.getElementById("download-report-btn");
+        if (dlBtn) { dlBtn.style.opacity = "1"; dlBtn.style.cursor = "pointer"; }
+        loadReports();
+      } catch (e) { addLog("Report failed: " + e.message, "danger"); }
+    }
+    function openReportsFolder() {
+      fetch("http://localhost:5000/api/open_reports_folder")
+        .then(r => r.json())
+        .then(d => {
+          if (d.success) {
+            addLog("📁 Reports folder opened: " + d.path, "safe");
+            // Also show a toast
+            showToast("📁 Folder opened:\n" + d.path, "safe");
+          } else {
+            addLog("📁 Reports saved at: " + d.path, "info");
+            showToast("📁 Reports at:\n" + d.path, "info");
+          }
+        }).catch(() => addLog("Could not open folder automatically.", "warn"));
+    }
+    async function checkOllama() {
+      try {
+        const r = await fetch("http://localhost:5000/api/ollama_status");
+        const d = await r.json();
+        const dot = $("ollama-dot"); const lbl = $("ollama-label");
+        if (d.running && d.models && d.models.length > 0) {
+          if (dot) { dot.style.background = "var(--b)"; dot.style.boxShadow = "0 0 6px var(--b)"; dot.style.animation = "blink 2s step-end infinite"; }
+          if (lbl) { lbl.style.color = "var(--b)"; lbl.textContent = "GEMINI ON"; }
+        } else if (d.running) {
+          if (dot) { dot.style.background = "var(--gold)"; dot.style.boxShadow = "0 0 6px var(--gold)"; dot.style.animation = ""; }
+          if (lbl) { lbl.style.color = "var(--gold)"; lbl.textContent = "NO KEY"; }
+        } else {
+          if (dot) { dot.style.background = "#555"; dot.style.boxShadow = "none"; dot.style.animation = ""; }
+          if (lbl) { lbl.style.color = "#555"; lbl.textContent = "GEMINI OFF"; }
+        }
+      } catch (e) { }
+    }
+    function showToast(msg, type) {
+      const t = document.createElement("div");
+      t.className = "ranzr-toast ranzr-toast-" + type;
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.classList.add("show"), 10);
+      setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, 4000);
+    }
+    function downloadReport() {
+      if (!lastReportFile) { addLog("Generate a report first.", "warn"); return; }
+      const a = document.createElement("a");
+      a.href = "http://localhost:5000/reports/" + lastReportFile;
+      a.download = lastReportFile;
+      a.click();
+      addLog("Downloading report: " + lastReportFile, "safe");
+    }
+
+    // ── Load reports ──────────────────────────────────────────────────────────────
+    async function loadReports() {
+      try {
+        const r = await fetch(API + "/reports"); const data = await r.json();
+        const list = $("reports-list"); if (!list) return;
+        if (!data.reports || data.reports.length === 0) {
+          list.innerHTML = "<div style='color:#333;padding:8px;'>No reports yet. Run a scan and click GENERATE REPORT.</div>";
+          return;
+        }
+        list.innerHTML = "";
+        data.reports.forEach(function (f) {
+          const row = document.createElement("div"); row.className = "report-row";
+          row.innerHTML = '<span class="report-name"><img class="mc-pixel-icon" src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/book.png" alt="Report"> ' + f + '</span>'
+            + '<button class="report-open" onclick="openReport(\'' + f + '\')">' + 'OPEN</button>';
+          list.appendChild(row);
+        });
+      } catch (e) { }
+    }
+    function openReport(fname) { window.open("http://localhost:5000/reports/" + fname, "_blank"); }
+
+    // ── Copy blockchain hash ──────────────────────────────────────────────────────
+    function copyBlockchainHash() {
+      const el = $("blockchain-hash-value");
+      if (!el || el.textContent.includes("--")) return;
+      navigator.clipboard.writeText(el.textContent).then(function () {
+        addLog("Blockchain hash copied to clipboard.", "safe");
+      });
+    }
+
+    // ── Chatbot ───────────────────────────────────────────────────────────────────
+    function quickAsk(q) { $("chat-input").value = q; sendChat(); }
+    async function sendChat() {
+      const inp = $("chat-input"); if (!inp || !inp.value.trim()) return;
+      const q = inp.value.trim(); inp.value = "";
+      const box = $("chat-box");
+      function addMsg(txt, cls) {
+        const d = document.createElement("div"); d.className = "chat-msg " + cls;
+        d.textContent = txt; box.appendChild(d); box.scrollTop = box.scrollHeight;
+      }
+      addMsg("YOU: " + q, "user");
+      addMsg("Thinking...", "thinking");
+
+      // Build prompt with current state
+      const ctx = incidentCache ? JSON.stringify(incidentCache, null, 2) : "No scan data yet.";
+      const prompt = "You are RANZR, an AI SOC analyst. Current system state:\n" + ctx + "\n\nUser question: " + q + "\n\nAnswer concisely and professionally.";
+
+      try {
+        const r = await fetch(API + "/explain", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ context: ctx, question: q, prompt_override: prompt, threat_score: incidentCache?.threat_score || 0 })
+        });
+        const data = await r.json();
+        box.removeChild(box.lastChild); // remove thinking
+        addMsg("RANZR: " + data.explanation, "bot");
+      } catch (e) {
+        box.removeChild(box.lastChild);
+        addMsg("RANZR: AI unavailable. Check your Gemini API key in settings.yaml.", "bot");
+      }
+    }
+
+    // ── Simulator ─────────────────────────────────────────────────────────────────
+    function simLog(msg, type) {
+      const b = $("sim-log"); if (!b) return;
+      const d = document.createElement("div"); d.className = "cl " + (type || "info");
+      d.textContent = "[" + new Date().toLocaleTimeString("en-GB", { hour12: false }) + "] " + msg;
+      b.appendChild(d); b.scrollTop = b.scrollHeight;
+    }
+    var _simInterval = null;
+    var _simRunning = false;
+
+    async function runSimulator() {
+      const btn = $("sim-btn");
+
+      // STOP if already running
+      if (_simRunning) {
+        clearInterval(_simInterval);
+        _simInterval = null; _simRunning = false;
+        btn.innerHTML = '<img class="mc-pixel-icon" src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/fire_charge.png" alt="Gamepad"> START SIMULATION';
+        btn.classList.remove("on");
+        simLog("Simulation stopped by user.", "warn");
+        return;
+      }
+
+      // START
+      const dur = parseInt($("sim-duration").value) || 30;
+      simLog("Starting " + dur + "s REAL backend simulation...", "warn");
+      _simRunning = true;
+      btn.innerHTML = ' STOP SIMULATION';
+      btn.classList.add("on");
+
+      // Trigger the actual backend simulation script
+      fetch(API + "/start_sim", { method: "POST" })
+        .then(r => r.json())
+        .then(d => {
+          if (d.success) addLog("Ransomware simulator launched on backend.", "warn");
+          else addLog("Failed to launch simulator: " + d.error, "danger");
+        });
+
+      const start = Date.now();
+      let count = 0;
+
+      function tick() {
+        if (!_simRunning) return;
+        const elapsed = (Date.now() - start) / 1000;
+        if (elapsed >= dur) {
+          clearInterval(_simInterval);
+          _simInterval = null; _simRunning = false;
+          btn.innerHTML = '<img class="mc-pixel-icon" src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/fire_charge.png" alt="Gamepad"> START SIMULATION';
+          btn.classList.remove("on");
+          simLog("Simulation complete. " + count + " scan events.", "safe");
+          return;
+        }
+        // Use the same rich demo engine as force scan / monitoring
+        const data = buildDemoScan();
+        count++;
+        // incidentCache = data;
+        // renderState(data); // Removed: Let the real backend monitoring update the UI
+        simLog(
+          "t=" + elapsed.toFixed(1) + "s | " + data.severity
+          + " | Score:" + data.threat_score.toFixed(1)
+          + " | Procs:" + data.suspicious_processes.length
+          + " | Inc:" + data.incident_count,
+          data.severity === "Critical" ? "danger" : data.severity === "High Risk" ? "warn" : "safe"
+        );
+        // Non-blocking push to backend if running
+        try {
+          fetch(API + "/scan", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              file_mod_count: data.file_mod_count, rename_count: data.rename_count,
+              cpu_usage: data.cpu_usage, memory_usage: data.memory_usage,
+              new_process_count: data.new_process_count
+            })
+          }).catch(function () { });
+        } catch (e) { }
+      }
+
+      tick();
+      _simInterval = setInterval(tick, 1500);
+    }
+
+    // ── Settings ──────────────────────────────────────────────────────────────────
+    function toggleSetting(el) { el.classList.toggle("on"); }
+    function saveSettings() {
+      const msg = $("settings-msg");
+      if (msg) { msg.textContent = "Settings saved!"; setTimeout(function () { msg.textContent = ""; }, 2000); }
+      addLog("Settings updated.", "safe");
+    }
+    function resetSettings() {
+      document.querySelectorAll(".toggle").forEach(function (t) { t.classList.add("on"); });
+      $("scan-interval").value = 3; setText("scan-int-val", "3s"); updateScanInterval(3);
+      $("alert-threshold").value = 85; setText("thresh-val", "85");
+      $("sim-duration").value = 30; setText("sim-dur-val", "30s");
+      const msg = $("settings-msg");
+      if (msg) { msg.textContent = "Reset to defaults."; setTimeout(function () { msg.textContent = ""; }, 2000); }
+    }
+
+    // ── Wire up all buttons ───────────────────────────────────────────────────────
+
+    /* ======================================================
+    MC THEME ANIMATIONS & MASCOT JAVASCRIPT
+    ====================================================== */
+    (function initMCTheme() {
+      // 1. End Sky
+      const container = document.getElementById('endSky');
+      if (container) {
+        for (let i = 0; i < 150; i++) {
+          const star = document.createElement('div');
+          star.className = 'star';
+          star.style.cssText = `left:${Math.random() * 100}%; top:${Math.random() * 100}%; width:${Math.random() * 3 + 1}px; height:${Math.random() * 3 + 1}px; animation-duration:${Math.random() * 3 + 2}s; animation-delay:${Math.random() * 3}s;`;
+          container.appendChild(star);
+        }
+        const glow = document.createElement('div');
+        glow.className = 'purple-glow';
+        glow.style.cssText = `left:${Math.random() * 100}%; top:${Math.random() * 100}%; width:400px; height:400px; animation-duration:25s;`;
+        container.appendChild(glow);
+        for (let i = 0; i < 30; i++) {
+          const cloud = document.createElement('div');
+          cloud.className = 'end-cloud';
+          cloud.style.cssText = `left:${100 + Math.random() * 100}%; top:${Math.random() * 80}%; width:${Math.random() * 100 + 80}px; height:${Math.random() * 40 + 30}px; animation-duration:${Math.random() * 30 + 25}s;`;
+          container.appendChild(cloud);
+        }
+        const dragon = document.createElement('img');
+        dragon.className = 'flying-entity';
+        dragon.src = 'https://lh3.googleusercontent.com/pw/AP1GczPV701QojlTPppKTU5fRn4pSw94_Yh_U6spxRgmq1I1WtR7nQjxEpirl4UNy4I53aLpKYZqULLRuoWkL58Ew3xOBkzT6XA0vjYm9GzfXZ9s7xwY_KDb3XJPUWc6S8NaByK1CEI9VvQz6aeQnSg8bEam=w1126-h938-s-no-gm';
+        container.appendChild(dragon);
+      }
+
+      // 2. Mouse Trail
+      document.addEventListener('mousemove', (e) => {
+        if (Math.random() > 0.3) return; // lower frequency
+        const trail = document.createElement('div');
+        trail.className = 'mouse-trail';
+        trail.style.left = e.pageX + 'px';
+        trail.style.top = e.pageY + 'px';
+        document.body.appendChild(trail);
+        setTimeout(() => trail.remove(), 600);
+      });
+
+      // 3. Connect Creeper to Dashboard Logs
+      const origAddLog = window.addLog;
+      var lastMascotMsg = "";
+      window.addLog = function (msg, type) {
+        if (origAddLog) origAddLog(msg, type);
+
+        // Update creeper message for important logs ONLY if it changed
+        if ((type === 'danger' || type === 'warn' || type === 'safe') && msg !== lastMascotMsg) {
+          const bubble = document.getElementById('creeper-bubble');
+          const cmsg = document.getElementById('creeper-message');
+          if (bubble && cmsg) {
+            lastMascotMsg = msg;
+            bubble.classList.remove('show');
+            setTimeout(() => {
+              cmsg.textContent = msg;
+              bubble.classList.add('show');
+            }, 50);
+          }
+        }
+      };
+    })();
+
+    window.addEventListener("DOMContentLoaded", function () {
+      checkStatus();
+      loadLogs();
+      loadReports();
+      $("monitor-btn").addEventListener("click", toggleMonitoring);
+      $("force-scan-btn").addEventListener("click", forceScan);
+      $("explain-btn").addEventListener("click", requestExplanation);
+      $("report-btn").addEventListener("click", generateReport);
+      $("report-btn-2").addEventListener("click", generateReport);
+      $("report-btn-bc").addEventListener("click", generateReport);
+      addLog("RANZR Dashboard loaded. Auto-starting live monitoring...", "info");
+      toggleMonitoring(); // Auto-start
+      checkOllama();
+      setInterval(checkOllama, 30000);
+    });
+  </script>
+
+
+</body>
+
+</html>

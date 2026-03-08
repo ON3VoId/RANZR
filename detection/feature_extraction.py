@@ -17,23 +17,19 @@ def extract_features(monitoring_data):
     """Convert raw monitoring data dict into a NumPy feature array.
 
     Expected keys in ``monitoring_data``:
-        - ``file_mod_count`` (int)
+        - ``file_modification_rate`` (int)
         - ``rename_count`` (int)
-        - ``cpu_usage`` (float, percent)
-        - ``memory_usage`` (float, percent)
-        - ``new_process_count`` (int)
+        - ``cpu_usage_percent`` (float, percent)
     """
     # Define reasonable min/max ranges for normalization (these can be tuned later)
     ranges = {
-        "file_mod_count": (0, 1000),
+        "file_modification_rate": (0, 1000),
         "rename_count": (0, 500),
-        "cpu_usage": (0, 100),
-        "memory_usage": (0, 100),
-        "new_process_count": (0, 200),
+        "cpu_usage_percent": (0, 100),
     }
 
     features = []
-    for key in ["file_mod_count", "rename_count", "cpu_usage", "memory_usage", "new_process_count"]:
+    for key in ["file_modification_rate", "rename_count", "cpu_usage_percent"]:
         val = monitoring_data.get(key, 0)
         min_val, max_val = ranges[key]
         features.append(normalize_value(val, min_val, max_val))

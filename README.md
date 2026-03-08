@@ -5,26 +5,54 @@ RANZR is a real-time, behavior-based ransomware detection and autonomous contain
 
 When suspicious activity is detected, RANZR initiates an autonomous response that includes:
 - Automated process termination
-- AI-generated root cause explanation (powered by Ollama)
+- AI-generated root cause explanation (powered by private local Ollama)
 - Real-time voice alerts (powered by ElevenLabs)
 - Forensic PDF report generation
-- Tamper-proof evidence logging formatted for the Algorand blockchain
+- Tamper-proof evidence logging for the Algorand blockchain
+- **NEW**: Hybrid Ensemble Engine (Unsupervised Anomaly Detection + Supervised ML)
+- **NEW**: Active Shannon Entropy Analysis of live file modifications
+
 
 ## System Architecture
 ```mermaid
 graph TD;
-    Mon[System Monitoring Agent] --> Feat[Feature Extraction]
-    Feat --> AI[AI Anomaly Detection]
-    Feat --> Ent[Entropy Analysis]
-    AI --> Threat[Threat Score Engine]
+    Mon[Windows Monitoring Agent] --> Feat[Real-time Feature Extraction]
+    Feat --> AI[Anomaly Detection - Isolation Forest]
+    Feat --> SL[Supervised Learning - Random Forest]
+    Feat --> Ent[Shannon Entropy Analysis]
+    
+    subgraph "Ensemble AI Engine (CSU-Ransomware-Data)"
+        AI
+        SL
+    end
+    
+    AI --> Threat[Weighted Threat Score Engine]
+    SL --> Threat
     Ent --> Threat
-    Threat --> Resp[Automatic Response]
+    
+    Threat --> Resp[Autonomous Response Mechanism]
     Resp --> Voice[Voice Alert - ElevenLabs]
-    Resp --> LLM[AI Threat Explanation - Ollama]
-    Resp --> PDF[Incident Report - PDF]
-    Resp --> Block[Blockchain Logging - Algorand]
-    Block --> UI[React/Web Dashboard]
+    Resp --> LLM[AI Explanation - Ollama]
+    Resp --> PDF[Incident Report & Audit Log]
+    Resp --> Block[Blockchain Proof - Algorand]
 ```
+
+---
+
+## 🚀 Quick Start: Live Defense
+To launch the full RANZR suite (Monitoring + AI Detection) in one command:
+
+```powershell
+# 1. Start the system
+python run_ranzr.py
+
+# 2. (Optional) Simulate an attack in a new terminal to test detection
+python tests/simulate_ransomware.py
+
+# 3. Interrogate the AI regarding the current security posture
+python reporting/chatbot.py
+```
+
 
 ---
 
@@ -55,6 +83,16 @@ Your goal is to capture live system metrics and feed them into the AI engine.
 - **Task**: 
   - Build a lightweight daemon/agent (e.g., using Rust/C++ or Go) that continuously gathers system metrics (CPU usage, IOPS, file modification rates, entropy changes).
   - Send this live telemetry data stream to the Python AI Engine for inference.
+
+---
+
+## 🧠 Ensemble Intelligence & Data
+RANZR uses a dual-engine AI approach to maximize detection accuracy while minimizing false positives:
+
+1. **Unsupervised Baseline (Isolation Forest)**: Trains on your specific hardware signature (`data/normal_behavior.csv`) to learn what "good" looks like on *your* machine.
+2. **Supervised Classifier (Random Forest)**: A high-fidelity model trained on the **CSU-Ransomware-Data** dataset (350,000+ real-world ransomware samples). It recognizes the specific patterns of file encryption, registry manipulation, and system call spikes common across major ransomware families.
+3. **Active Entropy**: Computes shannon entropy for every file modification. A jump to >0.80 entropy is a strong mathematical indicator of AES-256 encryption in progress.
+
 
 ---
 
@@ -95,20 +133,29 @@ pip install -r requirements.txt
 
 ---
 
-## Running the Pipeline
+## Running Individual Components
 
-To execute the end-to-end AI detection and response pipeline simulation, run:
+### 1. The Batch Pipeline (Historical Data)
 ```bash
 python main_ai_pipeline.py
 ```
-*This will simulate a ransomware attack, calculate entropy/anomalies, generate a threat score, terminate processes, speak an alert, and generate a blockchain-ready PDF incident report.*
+
+### 2. Live Monitoring Feed
+```bash
+python live_ai_pipeline.py
+```
+
+### 3. Interactive Chatbot Analyst
+```bash
+python reporting/chatbot.py
+```
 
 ## Running Tests
-
-To run the unit test suite and verify everything is working correctly:
+To run the full unit test suite:
 ```bash
 pytest tests/
 ```
+
 
 ## Project Directory Structure
 

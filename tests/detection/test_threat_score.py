@@ -7,29 +7,25 @@ from detection.threat_score import compute_threat_score, severity_level
 def test_compute_threat_score():
     scores = {
         "anomaly": 0.8,
-        "entropy": 0.8, # Keep below 0.82 to avoid dynamic weight shift
-        "cpu": 0.5,
-        "file_activity": 0.6,
-        "process": 0.2,
+        "supervised": 0.5,
+        "entropy": 0.5, # Keep below 0.82 to avoid dynamic weight shift
     }
-    # Weighted sum: (0.8*0.35) + (0.8*0.25) + (0.5*0.15) + (0.6*0.15) + (0.2*0.10)
-    # = 0.28 + 0.20 + 0.075 + 0.09 + 0.02 = 0.665
-    # Score = 66.5
+    # Weighted sum: (0.8*0.35) + (0.5*0.35) + (0.5*0.30)
+    # = 0.28 + 0.175 + 0.15 = 0.605
+    # Score = 60.5
     score = compute_threat_score(scores)
-    assert score == 66.50
+    assert score == 60.50
 
 def test_dynamic_threat_score():
     scores = {
         "anomaly": 0.8,
+        "supervised": 0.5,
         "entropy": 0.9, # Triggers dynamic weighting shift
-        "cpu": 0.5,
-        "file_activity": 0.6,
-        "process": 0.2,
     }
     score = compute_threat_score(scores)
-    # We just ensure it calculates a valid float score > 66.50 since weights shifted to higher risk vectors
+    # We just ensure it calculates a valid float score > 60.50 since weights shifted to higher risk entropy
     assert isinstance(score, float)
-    assert score > 66.50
+    assert score > 60.50
 
 def test_missing_keys_raises_value_error():
     scores = {"anomaly": 0.8}

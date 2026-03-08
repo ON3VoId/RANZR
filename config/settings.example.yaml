@@ -10,11 +10,12 @@ thresholds:
 
 # Weights for Threat Score Engine
 weights:
-  anomaly: 0.35
-  entropy: 0.25
-  cpu: 0.15
-  file_activity: 0.15
-  process: 0.10
+  anomaly: 0.30
+  supervised: 0.30  # Weights our new CSU-trained model
+  entropy: 0.15
+  cpu: 0.10
+  file_activity: 0.10
+  process: 0.05
 
 # API Keys and External Services
 elevenlabs_api_key: "YOUR_ELEVENLABS_API_KEY"

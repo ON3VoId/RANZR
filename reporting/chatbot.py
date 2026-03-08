@@ -12,56 +12,74 @@ import os
 
 # Add parent directory to path so we can import config
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from ai_engine.supervised_model import get_model_metadata
 from config import settings
 
 def load_latest_incident_data():
-    """Attempt to load the latest incident data (mocked for this demo)."""
-    # In a full system, this would load the latest JSON payload or database entry.
-    return {
-        "status": "Ransomware Detected",
-        "threat_score": 72.67,
-        "anomalies": ["High CPU (95%)", "Rapid File Modifications", "High Entropy (0.89)"],
-        "action_taken": "Suspicious process terminated."
+    """Load the latest incident and live system metrics for AI context."""
+    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    incident_path = os.path.join(project_root, "logs", "latest_incident.json")
+    metrics_path = os.path.join(project_root, "logs", "system_metrics.json")
+    
+    data = {
+        "latest_incident": {},
+        "current_live_metrics": {}
     }
+    
+    if os.path.exists(incident_path):
+        try:
+            with open(incident_path, 'r') as f:
+                data["latest_incident"] = json.load(f)
+        except Exception: 
+            pass
+            
+    if os.path.exists(metrics_path):
+        try:
+            with open(metrics_path, 'r') as f:
+                data["current_live_metrics"] = json.load(f)
+        except Exception:
+            pass
+            
+    return data
 
-def chat_offline_ollama(messages):
-    """Query the local Ollama LLM."""
-    url = "http://127.0.0.1:11434/api/chat"
-    payload = {
-        "model": "llama3",
-        "messages": messages,
-        "stream": False
-    }
+def load_audit_data():
+    """Read the system audit log."""
+    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    audit_path = os.path.join(project_root, "logs", "system_audit.log")
+    history = []
+    if os.path.exists(audit_path):
+        with open(audit_path, "r") as f:
+            for line in f:
+                try: history.append(json.loads(line))
+                except: continue
+    return history[-5:] # Return last 5 events
+
+def chat_gemini(messages):
+    """Query the Google Gemini API."""
     try:
-        response = requests.post(url, json=payload, timeout=60)
-        response.raise_for_status()
-        return response.json().get("message", {}).get("content", "").strip()
+        import google.generativeai as genai
+        
+        api_key = settings.get("gemini_api_key")
+        if not api_key or api_key == "YOUR_GEMINI_API_KEY_HERE":
+            return "Gemini API Error: Please set your 'gemini_api_key' in config/settings.yaml."
+            
+        genai.configure(api_key=api_key)
+        model = genai.GenerativeModel('gemini-2.5-flash')
+        
+        # Convert messages from dict format to Gemini format
+        gemini_history = []
+        for msg in messages[:-1]:  # Exclude the latest user message for history
+            role = "user" if msg["role"] == "user" else "model"
+            gemini_history.append({"role": role, "parts": [msg["content"]]})
+            
+        chat = model.start_chat(history=gemini_history)
+        
+        latest_message = messages[-1]["content"]
+        response = chat.send_message(latest_message)
+        return response.text.strip()
+            
     except Exception as e:
-        return f"Offline LLM Error: Ensure Ollama is running. ({e})"
-
-def chat_online_api(messages):
-    """Query the online LLM API (Default configured for Groq's fast free tier)."""
-    url = settings.get("online_llm_endpoint")
-    api_key = settings.get("online_llm_api_key")
-    model = settings.get("online_llm_model", "llama3-8b-8192")
-
-    if not api_key or api_key == "YOUR_ONLINE_API_KEY_HERE":
-        return "Online LLM Error: Please set your 'online_llm_api_key' in config/settings.yaml."
-
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json"
-    }
-    payload = {
-        "model": model,
-        "messages": messages,
-    }
-    try:
-        response = requests.post(url, json=payload, headers=headers, timeout=30)
-        response.raise_for_status()
-        return response.json()["choices"][0]["message"]["content"].strip()
-    except Exception as e:
-        return f"Online API Error: {e}"
+        return f"Gemini API Error: {e}"
 
 def start_chatbot():
     print("=====================================================")
@@ -71,14 +89,21 @@ def start_chatbot():
     mode = settings.get("chatbot_mode", "offline").lower()
     print(f"[*] Mode: {mode.upper()}")
     
-    incident = load_latest_incident_data()
+    data = load_latest_incident_data()
+    model_info = get_model_metadata()
+    audit_history = load_audit_data()
+    
     system_prompt = (
-        "You are RANZR, an elite cybersecurity assistant. "
-        "You are helping a SOC analyst investigate a recent ransomware incident. "
-        f"Here is the context of the latest attack: {json.dumps(incident)}\n"
-        "Keep your answers concise, professional, and actionable."
+        "You are RANZR, an elite security analyst chatbot. "
+        "Use the following real-time system context to answer queries:\n"
+        f"LATEST INCIDENT: {json.dumps(data['latest_incident'])}\n"
+        f"CURRENT METRICS: {json.dumps(data['current_live_metrics'])}\n"
+        f"MODEL INFO: {json.dumps(model_info)}\n"
+        f"RECENT AUDIT LOGS: {json.dumps(audit_history)}\n\n"
+        "If no incident is recorded, state that the system is currently safe. "
+        "Always be concise and provide MITRE ATT&CK tags in your reasoning."
     )
-
+    
     # Message history
     messages = [{"role": "system", "content": system_prompt}]
 
@@ -96,10 +121,7 @@ def start_chatbot():
             messages.append({"role": "user", "content": user_input})
             
             print("RANZR is thinking...\n")
-            if mode == "online":
-                reply = chat_online_api(messages)
-            else:
-                reply = chat_offline_ollama(messages)
+            reply = chat_gemini(messages)
                 
             print(f"RANZR > {reply}\n")
             

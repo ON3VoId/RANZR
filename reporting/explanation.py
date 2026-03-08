@@ -35,19 +35,18 @@ def generate_explanation(threat_data: dict) -> str:
         "TELEMETRY DATA:\n"
         f"{data_json}\n"
     )
-    # Run Ollama locally via its REST API
+    # Run Gemini via google-generativeai
     try:
-        import requests
-        response = requests.post(
-            "http://127.0.0.1:11434/api/generate",
-            json={
-                "model": "llama3",
-                "prompt": prompt,
-                "stream": False
-            },
-            timeout=120
-        )
-        response.raise_for_status()
-        return response.json().get("response", "").strip()
+        import google.generativeai as genai
+        from config import settings
+        
+        api_key = settings.get("gemini_api_key")
+        if not api_key or api_key == "YOUR_GEMINI_API_KEY_HERE":
+            raise ValueError("Gemini API key not configured in settings.yaml")
+            
+        genai.configure(api_key=api_key)
+        model = genai.GenerativeModel('gemini-2.5-flash')
+        response = model.generate_content(prompt)
+        return response.text.strip()
     except Exception as e:
-        raise RuntimeError(f"Ollama execution failed: {str(e)}")
+        raise RuntimeError(f"Gemini API execution failed: {str(e)}")

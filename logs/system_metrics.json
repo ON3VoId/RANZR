@@ -1,12 +1,9 @@
 {
-  "ts": 1772715306.3348663,
-  "ts_iso_utc": "2026-03-05T12:55:06.334870+00:00",
-  "window_seconds": 5,
   "file_modification_rate": 0,
   "rename_count": 0,
-  "file_creation_count": 0,
-  "file_deletion_count": 0,
-  "cpu_usage_percent": 8.8,
-  "memory_usage_percent": 60.0,
-  "process_spike": -2
+  "cpu_usage_percent": 26.6,
+  "memory_usage_percent": 65.8,
+  "entropy": 0.0,
+  "last_file": null,
+  "ts_iso_utc": "2026-03-08T04:00:36.846815+00:00"
 }

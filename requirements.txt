@@ -8,3 +8,5 @@ requests
 pytest
 py-algorand-sdk
 twilio
+flask
+flask-cors
